@@ -1,0 +1,30 @@
+// What the phone apps rely on, and what shoppers must not see.
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { client, person, seller, ok, db, tx, done, jobs, root } from './helpers.js';
+import { notify } from '../src/modules/messaging.js';
+after(done);
+const pushes = id => db.many(`select recipient, link from messages_outbox where user_id=$1 and channel='push'`, [id]);
+
+test('notifications stop when a phone signs out, and never follow it to the next person', async () => {
+  const a = await person(), b = await person(), token = 'device-token-1';
+  await ok(a.post('/me/devices', { token, platform: 'android' }));
+  await tx(d => notify(d, a.id, 'order.shipped', { number: 'X1' }, { link: '/my-orders?order=1' }));
+  assert.deepEqual(await pushes(a.id), [{ recipient: token, link: '/my-orders?order=1' }]);
+  await ok(a.post('/auth/logout')); await tx(d => notify(d, a.id, 'order.shipped', { number: 'X2' })); assert.equal((await pushes(a.id)).length, 1);
+  await ok(b.post('/me/devices', { token, platform: 'android' })); await tx(d => notify(d, a.id, 'order.shipped', { number: 'X3' })); assert.equal((await pushes(a.id)).length, 1);
+  const c = await person(); await ok(c.del('/me/devices', { token })); assert.equal((await db.one('select user_id from device_tokens where token=$1', [token])).user_id, b.id);
+  await jobs();
+});
+test('a shopper never sees what a seller pays in commission', async () => {
+  const s = await seller(await person('admin'), { commission: 1234 }), p = await s.product({ price: 10000 }), buyer = await person();
+  const items = [{ variant_id: p.variant, qty: 1 }], q = await ok(client().post('/cart/quote', { items })); assert.equal(q.groups.length, 1);
+  await ok(buyer.put(`/cart/items/${p.variant}`, { qty: 1 }));
+  const o = await ok(buyer.post('/checkout', { address: { name: 'A B', phone: '9876543210', line1: '1 Road', city: 'Hubli', region: 'Karnataka', postal_code: '580023', country: 'IN' }, payment_method: 'cod', channel: 'retail', client: 'ios' }, { 'idempotency-key': 'commission-check-1' }));
+  for (const [n, x] of Object.entries({ quote: q, cart: await ok(buyer.get('/cart?channel=retail')), order: await ok(buyer.get(`/orders/${o.order.id}`)), list: await ok(buyer.get('/orders')) })) assert.doesNotMatch(JSON.stringify(x), /commission/, n);
+});
+test('app link files appear only once the owner sets the app identities', async () => {
+  assert.equal((await fetch(`${root}/.well-known/assetlinks.json`)).status, 404); process.env.ANDROID_APP_ID = 'com.example.app'; process.env.ANDROID_CERT_SHA256 = 'AA:BB, CC:DD'; process.env.APPLE_APP_ID = 'TEAM.com.example.app';
+  const r = await fetch(`${root}/.well-known/assetlinks.json`); assert.match(r.headers.get('content-type'), /application\/json/); assert.deepEqual((await r.json())[0].target.sha256_cert_fingerprints, ['AA:BB', 'CC:DD']);
+  const i = await fetch(`${root}/.well-known/apple-app-site-association`); assert.match(i.headers.get('content-type'), /application\/json/); assert.equal((await i.json()).applinks.details[0].appIDs[0], 'TEAM.com.example.app');
+});

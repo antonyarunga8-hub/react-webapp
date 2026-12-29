@@ -19,9 +19,11 @@ export function PaymentReturnPage() {
     const t = setTimeout(() => api(`/payments/${id}`).then(x => { if (live) { setP(x); setError(null); setTries(n => n + 1); } }, e => { if (live) { setError(e); if (e.status !== 404 && e.status !== 401) setTries(n => n + 1); } }), tries === 0 ? 0 : Math.min(2000 + tries * 500, 8000));
     return () => { live = false; clearTimeout(t); };
   }, [id, p, tries, refresh]);
+  const app = query.get('app') === '1', appLink = `apse://payment/return/${id}`;
+  useEffect(() => { if (app && !waiting) window.location.assign(appLink); }, [app, waiting, appLink]);
   const back = p?.order_id ? `/my-orders?order=${p.order_id}` : p?.invoice_id ? '/my-orders?tab=invoices' : '/my-orders';
   let view;
-  if (query.get('app') === '1') view = <Empty icon="mobile-screen" title="Return to the app">Your payment result will appear there. {p?.status === 'succeeded' && 'We’ve received your payment.'}</Empty>;
+  if (app) view = <Empty icon="mobile-screen" title="Return to the app" action={<a className="btn btn-primary" href={appLink}>Open the app</a>}>Your payment result will appear there. {p?.status === 'succeeded' && 'We’ve received your payment.'}</Empty>;
   else if (error && !p && (error.status === 404 || tries >= 20)) view = <ErrorState error={error} retry={() => setTries(0)} />;
   else if (waiting && tries < 20) view = <Loading label="Checking your payment with the provider" />;
   else if (waiting) view = <Empty icon="hourglass-half" title="Your payment is still being confirmed" action={<div className="cluster" style={{ justifyContent: 'center' }}><Button onClick={() => setTries(0)}>Check again</Button><Button to={back} tone="quiet">View order</Button></div>}>Please don’t pay again. We’ll update the order as soon as the provider answers.</Empty>;

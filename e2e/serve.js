@@ -6,7 +6,7 @@ const env = { ...process.env, DATABASE_URL, PORT: '4100', PUBLIC_URL: 'http://lo
 const admin = new URL(DATABASE_URL); admin.pathname = '/postgres';
 const run = (args, extra) => { const r = spawnSync(process.execPath, args, { cwd: server, env: { ...env, ...extra }, stdio: 'inherit' }); if (r.status) process.exit(r.status); };
 run(['--input-type=module', '-e', `import pg from 'pg'; const c = new pg.Client(process.env.ADMIN_URL); await c.connect(); await c.query('drop database if exists "${name}" with (force)'); await c.query('create database "${name}"'); await c.end();`], { ADMIN_URL: admin.href });
-run(['scripts/dev-fixtures.js']);
+run(['scripts/dev-fixtures.js']); run(['scripts/import-calendar.js', '--start', new Date().toISOString().slice(0, 8) + '01']);
 const p = spawn(process.execPath, ['src/index.js'], { cwd: server, env, stdio: 'inherit' });
 for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => p.kill(s));
 p.on('exit', c => process.exit(c ?? 0));

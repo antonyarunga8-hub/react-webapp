@@ -57,6 +57,8 @@ export async function quote(d, user, items, { channel = 'retail', promoCode = nu
   return { channel, currency: s.market.currency, tax_label: s.tax.label, tax_rate_configured: s.tax.default_bps != null || lines.some(l => l.tax_bps), problems, groups, promotion: promotion && { id: promotion.id, code: promotion.code, name: promotion.name },
     subtotal_minor: subtotal, discount_minor: discount, shipping_minor: t('shipping_minor'), tax_minor: t('tax_minor'), total_minor: t('total_minor') };
 }
+/** The quote as shoppers see it. What a seller pays us is between us and the seller. */
+export async function publicQuote(...a) { const q = await quote(...a), drop = ({ commission_bps, ...x }) => x; return { ...q, groups: q.groups.map(g => ({ ...drop(g), lines: g.lines.map(drop) })) }; }
 
 async function checkPromotion(d, user, code, subtotal) {
   const p = await d.one(`select * from promotions where code=$1 and status='active' and (starts_at is null or starts_at<=now()) and (ends_at is null or ends_at>now())`, [code]);

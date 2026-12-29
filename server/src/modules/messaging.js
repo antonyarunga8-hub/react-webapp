@@ -25,7 +25,7 @@ export const channels = {
       const t = await ok(await post('https://oauth2.googleapis.com/token', {}, new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: `${head}.${sig}` })), 'FCM auth');
       fcm = { token: t.access_token, exp: Date.now() + (t.expires_in - 60) * 1000 };
     }
-    return (await ok(await post(`https://fcm.googleapis.com/v1/projects/${env.FCM_PROJECT_ID}/messages:send`, { authorization: `Bearer ${fcm.token}`, 'content-type': 'application/json' }, JSON.stringify({ message: { token: m.recipient, notification: { title: m.subject, body: m.body } } })), 'FCM')).name;
+    return (await ok(await post(`https://fcm.googleapis.com/v1/projects/${env.FCM_PROJECT_ID}/messages:send`, { authorization: `Bearer ${fcm.token}`, 'content-type': 'application/json' }, JSON.stringify({ message: { token: m.recipient, notification: { title: m.subject, body: m.body }, ...(m.link && { data: { link: m.link } }) } })), 'FCM')).name;
   } },
 };
 export const channelStatus = k => { const missing = channels[k].vars.filter(v => !env[v]); return { state: missing.length ? 'awaiting_configuration' : 'configured', missing }; };
@@ -67,7 +67,7 @@ export async function notify(d, userId, key, vars = {}, { link = null, emailOnly
   if (emailOnly || pref.email !== false) await queueMessage(d, { user_id: u.id, channel: 'email', recipient: u.email, subject, body, template_key: key });
   if (emailOnly) return;
   if (u.phone) for (const c of ['sms', 'whatsapp']) if (pref[c]) await queueMessage(d, { user_id: u.id, channel: c, recipient: u.phone, subject, body, template_key: key });
-  if (pref.push !== false) for (const t of await d.many('select token from device_tokens where user_id=$1', [u.id])) await queueMessage(d, { user_id: u.id, channel: 'push', recipient: t.token, subject, body, template_key: key });
+  if (pref.push !== false) for (const t of await d.many('select t.token from device_tokens t join sessions s on s.id=t.session_id where t.user_id=$1 and s.user_id=$1 and s.revoked_at is null and s.expires_at>now()', [u.id])) await queueMessage(d, { user_id: u.id, channel: 'push', recipient: t.token, link, subject, body, template_key: key });
 }
 
 onJob('deliver_message', async ({ id }, job) => {
@@ -95,7 +95,8 @@ route('put', '/me/notification-preferences', { auth: 'user', body: { channel: z.
   await d.query('insert into notification_preferences values ($1,$2,$3,$4) on conflict (user_id,channel,topic) do update set enabled=excluded.enabled', [user.id, body.channel, body.topic, body.enabled]);
   if (body.topic === 'marketing') { const c = await d.one('select id from crm_contacts where user_id=$1', [user.id]); if (c) await d.insert('consents', { contact_id: c.id, channel: body.channel, granted: body.enabled, source: 'account_preferences' }); }
 });
-route('post', '/me/devices', { auth: 'user', body: { token: z.string().min(10).max(500), platform: z.enum(['android', 'ios']) }, summary: 'Register a push token' }, async ({ d, user, body }) => { await d.query('insert into device_tokens(token,user_id,platform) values ($1,$2,$3) on conflict (token) do update set user_id=excluded.user_id', [body.token, user.id, body.platform]); });
+route('post', '/me/devices', { auth: 'user', body: { token: z.string().min(10).max(500), platform: z.enum(['android', 'ios']) }, summary: 'Register a push token' }, async ({ d, user, body }) => { await d.query('insert into device_tokens(token,user_id,platform,session_id) values ($1,$2,$3,$4) on conflict (token) do update set user_id=excluded.user_id, session_id=excluded.session_id', [body.token, user.id, body.platform, user.session_id]); });
+route('delete', '/me/devices', { auth: 'user', body: { token: z.string().min(10).max(500) }, summary: 'Stop notifications to this phone. Signing out does this too' }, async ({ d, user, body }) => { await d.query('delete from device_tokens where token=$1 and user_id=$2', [body.token, user.id]); });
 route('post', '/admin/messages/:id/retry', { auth: 'system.read', summary: 'Requeue a failed or unconfigured message' }, async ({ d, params }) => {
   const m = await d.one(`update messages_outbox set status='queued' where id=$1 and status in ('failed','awaiting_configuration') returning *`, [params.id]);
   if (!m) throw notFound('Message'); await enqueue(d, 'deliver_message', { id: m.id }); return m;

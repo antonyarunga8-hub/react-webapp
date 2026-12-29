@@ -3,7 +3,7 @@ import { db, tx } from '../core/db.js';
 import { route, uuid, paging } from '../core/http.js';
 import { conflict, notFound, bad } from '../core/errors.js';
 import { audit, emit } from '../core/events.js';
-import { quote, placeOrder, cancelOrder, requestReturn } from './commerce.js';
+import { publicQuote, placeOrder, cancelOrder, requestReturn } from './commerce.js';
 import { initiate } from './payments.js';
 import { addressSchema } from './auth.js';
 import { getSetting } from './settings.js';
@@ -13,8 +13,8 @@ const qty = z.number().int().min(1).max(100000), channel = z.enum(['retail', 'wh
 const empty = async d => ({ groups: [], problems: [], currency: (await getSetting('market', d)).currency, subtotal_minor: 0, discount_minor: 0, shipping_minor: 0, tax_minor: 0, total_minor: 0 });
 const cart = (d, user) => d.many('select variant_id, qty from cart_items where user_id=$1 order by added_at', [user.id]);
 
-route('get', '/cart', { auth: 'user', query: { channel, promo: z.string().max(40).optional() }, summary: 'Your cart, priced by the server' }, async ({ d, user, query }) => { const items = await cart(d, user); return items.length ? quote(d, user, items, { channel: query.channel, promoCode: query.promo }) : empty(d); });
-route('post', '/cart/quote', { auth: 'public', tx: false, body: { items: z.array(z.object({ variant_id: uuid, qty })).max(100), channel, promo: z.string().max(40).optional() }, summary: 'Price a guest basket' }, async ({ d, user, body }) => body.items.length ? quote(d, user, body.items, { channel: body.channel, promoCode: body.promo }) : empty(d));
+route('get', '/cart', { auth: 'user', query: { channel, promo: z.string().max(40).optional() }, summary: 'Your cart, priced by the server' }, async ({ d, user, query }) => { const items = await cart(d, user); return items.length ? publicQuote(d, user, items, { channel: query.channel, promoCode: query.promo }) : empty(d); });
+route('post', '/cart/quote', { auth: 'public', tx: false, body: { items: z.array(z.object({ variant_id: uuid, qty })).max(100), channel, promo: z.string().max(40).optional() }, summary: 'Price a guest basket' }, async ({ d, user, body }) => body.items.length ? publicQuote(d, user, body.items, { channel: body.channel, promoCode: body.promo }) : empty(d));
 route('put', '/cart/items/:variantId', { auth: 'user', body: { qty: z.number().int().min(0).max(100000) }, summary: 'Set a quantity; 0 removes the line' }, async ({ d, user, params, body }) => {
   if (!body.qty) return void await d.query('delete from cart_items where user_id=$1 and variant_id=$2', [user.id, params.variantId]);
   await d.query('insert into cart_items(user_id,variant_id,qty) values ($1,$2,$3) on conflict (user_id,variant_id) do update set qty=excluded.qty', [user.id, params.variantId, body.qty]);
@@ -59,7 +59,7 @@ route('get', '/invoices/:id', { auth: 'user', summary: 'Invoice you received or 
   const i = await d.one(`select i.*, u.name buyer_name, v.name vendor_name, v.tax_id vendor_tax_id, o.address from invoices i left join users u on u.id=i.user_id left join vendors v on v.id=i.vendor_id left join orders o on o.id=i.order_id where i.id=$1 and (i.user_id=$2 or i.vendor_id = any($3))`, [uuid.parse(params.id), user.id, user.vendors.map(v => v.id)]);
   if (!i) throw notFound('Invoice'); const { commission_minor, settlement_id, ...pub } = i; return { ...pub, seller: await getSetting('contact', d) };
 });
-route('get', '/me/invoices', { auth: 'user', summary: 'Your invoices' }, async ({ d, user }) => ({ items: await d.many('select id, number, kind, status, currency, total_minor, issued_at, due_at, order_id, rfq_id from invoices where user_id=$1 order by issued_at desc limit 200', [user.id]) }));
+route('get', '/me/invoices', { auth: 'user', summary: 'Your invoices' }, async ({ d, user }) => ({ items: await d.many('select id, number, kind, status, currency, total_minor, issued_at, due_at, order_id, rfq_id, booking_id from invoices where user_id=$1 order by issued_at desc limit 200', [user.id]) }));
 
 route('post', '/products/:id/reviews', { auth: 'user', body: { rating: z.number().int().min(1).max(5), title: z.string().trim().max(120).optional(), body: z.string().trim().max(3000).default('') }, summary: 'Review a product you received' }, async ({ d, user, params, body }) => {
   const it = await d.one(`select i.id from order_items i join vendor_orders v on v.id=i.vendor_order_id join orders o on o.id=v.order_id where o.user_id=$1 and i.product_id=$2 and v.status='delivered' limit 1`, [user.id, uuid.parse(params.id)]);

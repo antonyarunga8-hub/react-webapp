@@ -2,7 +2,7 @@ const { test, expect } = require('playwright/test'), fs = require('fs'), { signI
 const axe = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const OPEN = ['/', '/retail', '/wholesale', '/import-export', '/request-quote', '/services', '/services/fixture-camera-cleaning', '/contact-us', '/about-us', '/help', '/blog', '/view-cart', '/wishlist', '/search?q=earphones', '/sell', '/login', '/register', '/forgot-password', '/policies/shipping', '/policies/privacy', '/sitemap'];
 const BUYER = ['/checkout', '/my-orders', '/my-orders?tab=rfqs', '/my-orders?tab=bookings', '/my-orders?tab=invoices', '/account', '/account?tab=addresses', '/account?tab=security', '/account?tab=notifications', '/account?tab=privacy', '/notifications', '/support', '/support/new'];
-const STAFF = ['/admin', '/admin/analytics', '/admin/analytics/marketing', '/admin/settings', '/admin/integrations', '/admin/system', '/admin/products/new', '/admin/calendar?view=month'];
+const STAFF = ['/admin', '/admin/analytics', '/admin/analytics/marketing', '/admin/settings', '/admin/integrations', '/admin/system', '/admin/products/new', '/admin/calendar?view=month', '/admin/studio', '/admin/studio/wholesale-promo'];
 const SELLER = ['/seller', '/seller/analytics', '/seller/quotes', '/seller/products', '/seller/products/new', '/seller/stock', '/seller/fulfilment', '/seller/settlements'];
 
 async function check(page, path, problems) {

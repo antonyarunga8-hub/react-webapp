@@ -44,6 +44,10 @@ export function createApp() {
   app.get('/readyz', async (req, res) => { try { await db.one('select 1'); res.json({ ok: true }); } catch { res.status(503).json({ ok: false }); } });
   app.use('/api/v1', router);
   app.use('/api', (req, res, next) => next(notFound('Endpoint')));
+  // Lets links to the site open the installed apps. Served only once the owner's app identities are set.
+  const wellKnown = (path, ready, body) => app.get(`/.well-known/${path}`, (req, res, next) => ready() ? res.type('json').send(JSON.stringify(body())) : next(notFound('File')));
+  wellKnown('apple-app-site-association', () => process.env.APPLE_APP_ID, () => ({ applinks: { details: [{ appIDs: [process.env.APPLE_APP_ID], components: ['/product-info/*', '/category/*', '/my-orders', '/payment/return/*'].map(p => ({ '/': p })) }] } }));
+  wellKnown('assetlinks.json', () => process.env.ANDROID_APP_ID && process.env.ANDROID_CERT_SHA256, () => [{ relation: ['delegate_permission/common.handle_all_urls'], target: { namespace: 'android_app', package_name: process.env.ANDROID_APP_ID, sha256_cert_fingerprints: process.env.ANDROID_CERT_SHA256.split(',').map(s => s.trim()) } }]);
   const build = fileURLToPath(new URL('../../build/', import.meta.url));
   if (!isTest && existsSync(`${build}index.html`)) {
     app.get('/sitemap.xml', (req, res) => { req.url = '/sitemap.xml'; router(req, res, errorHandler); });

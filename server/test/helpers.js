@@ -23,7 +23,7 @@ export function client(token) {
     const text = await r.text(); let data = null; try { data = text ? JSON.parse(text) : null; } catch { data = text; }
     return { status: r.status, body: data, code: data?.error?.code, headers: r.headers };
   };
-  return { get: (p, h) => call('GET', p, undefined, h), post: (p, b = {}, h) => call('POST', p, b, h), put: (p, b = {}) => call('PUT', p, b), patch: (p, b = {}) => call('PATCH', p, b), del: p => call('DELETE', p),
+  return { get: (p, h) => call('GET', p, undefined, h), post: (p, b = {}, h) => call('POST', p, b, h), put: (p, b = {}) => call('PUT', p, b), patch: (p, b = {}) => call('PATCH', p, b), del: (p, b) => call('DELETE', p, b),
     act: (aud, key, id, action, b = {}) => call('POST', `/${aud}/r/${key}/${id}/actions/${action}`, b) };
 }
 /** Asserts success and returns the body. */

@@ -75,3 +75,8 @@ test('without a backend the shop says so, and takes no orders', async ({ page })
   await expect(page.locator('.product, .pcard, .card').first()).toBeVisible(); await expect(page.getByText(/preview|not open|online ordering/i).first()).toBeVisible(); await page.goto('/checkout'); await expect(page.getByText('This part of the shop isn’t open yet')).toBeVisible();
   await page.goto('/contact-us'); await page.getByLabel('Your name').fill('Test'); await page.getByLabel(/Phone or WhatsApp/).fill('9876543210'); await page.getByLabel('Message').fill('Hello there'); await page.getByRole('button', { name: 'Send message' }).click(); await expect(page.locator('.notice-bad')).toContainText('8073667950');
 });
+test('a designer fills in a template and gets a real picture', async ({ page }) => {
+  await signIn(page, 'marketer'); await open(page, '/admin/calendar', 'Trade accounts are open'); await page.getByRole('link', { name: 'Open template' }).click(); await page.getByLabel('Headline').fill('Test <headline> & more');
+  const [d] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download PNG' }).click()]), b = require('fs').readFileSync(await d.path()); expect([b.readUInt32BE(16), b.readUInt32BE(20)]).toEqual([1200, 628]); expect(b.length).toBeGreaterThan(10000);
+  await page.getByRole('button', { name: 'Save to media library' }).click(); await expect(page.getByText('Saved to the media library')).toBeVisible();
+});
