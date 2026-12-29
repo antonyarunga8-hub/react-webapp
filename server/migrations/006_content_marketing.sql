@@ -1,0 +1,26 @@
+create table content_items (
+  id uuid primary key default gen_random_uuid(), type text not null check (type in ('page','landing','post','guide','faq','policy','announcement','banner','navigation','brand_page','vendor_story','campaign_page')),
+  slug text not null, status text not null default 'draft' check (status in ('draft','in_review','approved','scheduled','published','archived')), live_version int, draft_version int not null default 1, publish_at timestamptz, unpublish_at timestamptz, published_at timestamptz, position int not null default 0,
+  author_id uuid references users, approved_by uuid references users, approved_version int, created_at timestamptz not null default now(), updated_at timestamptz not null default now(), unique (type, slug)
+);
+create table content_versions (content_id uuid references content_items on delete cascade, version int, title text not null, body text not null default '', data jsonb not null default '{}', seo_title text, seo_description text, social_image_id uuid references media_assets, note text, author_id uuid references users, created_at timestamptz not null default now(), primary key (content_id, version));
+
+create table campaigns (
+  id uuid primary key default gen_random_uuid(), slug text not null unique, name text not null, objective text not null, audience text, pillar text, starts_on date, ends_on date, budget_minor bigint, status text not null default 'planned' check (status in ('planned','awaiting_approval','approved','active','completed','cancelled')),
+  owner_id uuid references users, approved_by uuid references users, created_at timestamptz not null default now()
+);
+create table calendar_items (
+  id uuid primary key default gen_random_uuid(), import_key text unique, campaign_id uuid references campaigns, scheduled_for timestamptz not null, channel text not null check (channel in ('instagram','facebook','tiktok','youtube','linkedin','x','whatsapp','email','website','blog')), pillar text not null, audience text not null, objective text not null, format text not null,
+  headline text not null, caption text not null default '', creative_brief text not null default '', cta text, cta_url text, hashtags text[] not null default '{}', asset_id uuid references media_assets, asset_ref text, assigned_role text, assignee_id uuid references users, prerequisite text,
+  production_status text not null default 'planned' check (production_status in ('planned','in_production','ready')), approval_status text not null default 'pending' check (approval_status in ('pending','approved','changes_requested')), approval_note text, approved_by uuid references users,
+  publishing_status text not null default 'unscheduled' check (publishing_status in ('unscheduled','queued','awaiting_manual','published','failed','cancelled')), published_url text, published_at timestamptz, published_by uuid references users, failure_reason text, created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
+  check (publishing_status <> 'published' or published_url is not null)
+);
+create index on calendar_items (scheduled_for); create index on calendar_items (channel);
+create table calendar_metrics (id bigint generated always as identity primary key, calendar_item_id uuid not null references calendar_items on delete cascade, metric text not null check (metric in ('reach','impressions','engagements','clicks','video_views','leads')), value bigint not null check (value >= 0), as_of date not null, source text not null check (source in ('platform_api','manual_entry')), evidence text not null, recorded_by uuid references users, created_at timestamptz not null default now(), unique (calendar_item_id, metric, as_of));
+create table social_accounts (id uuid primary key default gen_random_uuid(), channel text not null unique, handle text, profile_url text, connection text not null default 'awaiting_activation' check (connection in ('awaiting_activation','manual','connected','error')), note text, updated_at timestamptz not null default now());
+create table subscribers (id uuid primary key default gen_random_uuid(), email citext not null unique, status text not null default 'pending' check (status in ('pending','subscribed','unsubscribed')), source text not null, token_hash text not null unique, created_at timestamptz not null default now(), confirmed_at timestamptz, unsubscribed_at timestamptz);
+create table email_campaigns (id uuid primary key default gen_random_uuid(), campaign_id uuid references campaigns, subject text not null, body text not null, segment_id uuid references segments, status text not null default 'draft' check (status in ('draft','approved','sending','sent','cancelled')), send_at timestamptz, created_by uuid references users, approved_by uuid references users, recipients int, created_at timestamptz not null default now(), sent_at timestamptz);
+
+create table analytics_events (id bigint generated always as identity primary key, at timestamptz not null default now(), name text not null, visitor text, user_id uuid, platform text not null default 'web', path text, props jsonb not null default '{}', utm_source text, utm_medium text, utm_campaign text);
+create index on analytics_events (name, at); create index on analytics_events (utm_campaign);
