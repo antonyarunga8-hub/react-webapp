@@ -46,7 +46,7 @@ const actionsFor = (r, aud, user) => Object.entries(r.actions).filter(([k, a]) =
 
 export function describe(aud, user) {
   return [...resources.values()].filter(r => canDo(r, aud, user, 'read') && !(aud === 'vendor' && r.vendor.when && !user.vendors.some(r.vendor.when))).map(r => ({
-    key: r.key, label: r.label, singular: r.singular || r.label.replace(/ies$/, 'y').replace(/s$/, ''), group: (aud === 'vendor' && r.vendor.group) || r.group, description: r.description, list: (aud === 'vendor' && r.vendor.list) || r.list, filters: r.filters, searchable: r.search.length > 0, label_column: r.labelCol,
+    key: r.key, label: (aud === 'vendor' && r.vendor.label) || r.label, singular: (aud === 'vendor' && r.vendor.singular) || r.singular || r.label.replace(/ies$/, 'y').replace(/s$/, ''), group: (aud === 'vendor' && r.vendor.group) || r.group, description: r.description, list: (aud === 'vendor' && r.vendor.list) || r.list, filters: r.filters, searchable: r.search.length > 0, label_column: r.labelCol,
     fields: Object.entries(r.fields).map(publicField), columns: r.columns || {},
     create: canDo(r, aud, user, 'create') ? names(r, aud, 'create') : null, update: canDo(r, aud, user, 'update') ? names(r, aud, 'update') : null, export: aud === 'vendor' || can(user, r.exportPerm || r.read),
     actions: actionsFor(r, aud, user).map(([key, a]) => ({ key, label: a.label, tone: a.tone, confirm: a.confirm, bulk: false, when: a.when, fields: Object.entries(a.fields || {}).map(publicField) })),

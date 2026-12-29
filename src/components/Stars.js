@@ -1,22 +1,8 @@
 import React from 'react';
 
-/**
- * Reusable star rating component.
- * Props:
- *   n    — number of filled stars (1–5)
- *   size — font size in px (default 14)
- */
-export default function Stars({ n, size = 14 }) {
-  return (
-    <div style={{ display: 'flex', gap: 2, alignItems: 'center' }}>
-      {[1, 2, 3, 4, 5].map(i => (
-        <i
-          key={i}
-          className={i <= n ? 'fas fa-star' : 'far fa-star'}
-          style={{ fontSize: size, color: i <= n ? '#f59e0b' : '#ddd' }}
-        />
-      ))}
-      <span style={{ fontSize: size - 2, color: '#888', marginLeft: 6 }}>({n}.0)</span>
-    </div>
-  );
+/** Average of real, published customer reviews. Shows nothing until there is one. */
+export default function Stars({ value, count, size = 14 }) {
+  if (!count || value === null || value === undefined) return null;
+  const v = Number(value);
+  return <span className="stars" style={{ fontSize: size }} role="img" aria-label={`${v.toFixed(1)} out of 5 from ${count} review${count === 1 ? '' : 's'}`}>{[1, 2, 3, 4, 5].map(i => <i key={i} aria-hidden="true" className={v >= i - 0.25 ? 'fas fa-star' : v >= i - 0.75 ? 'fas fa-star-half-stroke' : 'far fa-star'} />)}<span aria-hidden="true"> {v.toFixed(1)} ({count})</span></span>;
 }

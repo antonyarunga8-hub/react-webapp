@@ -36,16 +36,16 @@ export function ToastProvider({ children }) {
   const warning = useCallback((msg, duration) => toast({ message: msg, type: 'warning', duration }), [toast]);
 
   const typeStyles = {
-    success: { bg: '#22c55e', icon: '✅' },
-    error:   { bg: '#ef4444', icon: '❌' },
-    info:    { bg: '#2e6dce', icon: 'ℹ️' },
-    warning: { bg: '#f59e0b', icon: '⚠️' },
+    success: { bg: '#15803d', icon: 'circle-check' },
+    error:   { bg: '#b91c1c', icon: 'circle-exclamation' },
+    info:    { bg: '#1d4f9e', icon: 'circle-info' },
+    warning: { bg: '#92500a', icon: 'triangle-exclamation' },
   };
 
   return (
     <ToastContext.Provider value={{ toast, success, error, info, warning }}>
       {children}
-      <div style={{
+      <div role="status" aria-live="polite" style={{
         position: 'fixed', bottom: 24, right: 24, zIndex: 99999,
         display: 'flex', flexDirection: 'column', gap: 10, pointerEvents: 'none',
       }}>
@@ -63,9 +63,9 @@ export function ToastProvider({ children }) {
               transform: t.exiting ? 'translateX(40px)' : 'translateX(0)',
               transition: 'opacity 0.3s, transform 0.3s',
             }}>
-              <span style={{ fontSize: 16, flexShrink: 0 }}>{s.icon}</span>
+              <i className={`fas fa-${s.icon}`} aria-hidden="true" />
               <span style={{ flex: 1 }}>{t.message}</span>
-              <button onClick={() => dismiss(t.id)}
+              <button type="button" aria-label="Dismiss" onClick={() => dismiss(t.id)}
                 style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: 16, opacity: 0.8, padding: 0, marginLeft: 4 }}>
                 ×
               </button>
