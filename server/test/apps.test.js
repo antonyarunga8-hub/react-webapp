@@ -2,6 +2,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { client, person, seller, ok, db, tx, done, jobs, root } from './helpers.js';
+import { withMeta } from '../src/app.js';
 import { notify } from '../src/modules/messaging.js';
 after(done);
 const pushes = id => db.many(`select recipient, link from messages_outbox where user_id=$1 and channel='push'`, [id]);
@@ -33,4 +34,11 @@ test('app link files appear only once the owner sets the app identities', async 
   assert.equal((await fetch(`${root}/.well-known/assetlinks.json`)).status, 404); process.env.ANDROID_APP_ID = 'com.example.app'; process.env.ANDROID_CERT_SHA256 = 'AA:BB, CC:DD'; process.env.APPLE_APP_ID = 'TEAM.com.example.app';
   const r = await fetch(`${root}/.well-known/assetlinks.json`); assert.match(r.headers.get('content-type'), /application\/json/); assert.deepEqual((await r.json())[0].target.sha256_cert_fingerprints, ['AA:BB', 'CC:DD']);
   const i = await fetch(`${root}/.well-known/apple-app-site-association`); assert.match(i.headers.get('content-type'), /application\/json/); assert.equal((await i.json()).applinks.details[0].appIDs[0], 'TEAM.com.example.app');
+});
+test('search engines get the real price and stock, and names can not break out of the page', async () => {
+  const s = await seller(await person('admin')), p = await s.product({ price: 12345 }), shell = '<html><head><title>x</title><meta name="description" content=""/></head></html>';
+  const { slug } = await db.one(`update products set name='Lens </script><script>alert(1)</script>' where id=(select product_id from variants where id=$1) returning slug`, [p.variant]);
+  const html = await withMeta(shell, `/product-info/${slug}`), ld = JSON.parse(/ld\+json">(.*?)<\/script>/.exec(html)[1]);
+  assert.equal(ld.offers.price, '123.45'); assert.equal(ld.offers.priceCurrency, 'INR'); assert.match(ld.offers.availability, /InStock|OutOfStock/); assert.ok(!html.includes('<script>alert')); assert.equal(ld.aggregateRating, undefined);
+  await db.query(`update vendors set status='suspended' where id=(select vendor_id from products where slug=$1)`, [slug]); assert.ok(!(await withMeta(shell, `/product-info/${slug}`)).includes('ld+json'));
 });

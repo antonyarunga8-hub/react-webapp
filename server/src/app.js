@@ -10,7 +10,7 @@ import { router, errorHandler, route } from './core/http.js';
 import { notFound } from './core/errors.js';
 import { syncRoles } from './core/permissions.js';
 import { log } from './core/log.js';
-import './modules/settings.js'; import './modules/messaging.js'; import { seedTemplates } from './modules/messaging.js';
+import { getSettings } from './modules/settings.js'; import './modules/messaging.js'; import { seedTemplates } from './modules/messaging.js';
 import './modules/auth.js'; import './modules/catalogue.js'; import './modules/payments.js'; import './modules/shop.js'; import './modules/trade.js'; import './modules/engage.js';
 import './modules/resources-commerce.js'; import './modules/resources-business.js'; import { DEFAULT_RULES } from './modules/automation.js'; import './modules/analytics.js';
 import { socialStatus } from './integrations/social.js';
@@ -58,12 +58,19 @@ export function createApp() {
   app.use(errorHandler);
   return app;
 }
+const abs = u => (u.startsWith('/') ? config.publicUrl + u : u);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 /** Fills title, description, canonical and Open Graph tags on the server so link previews and crawlers see them. */
-async function withMeta(html, path) {
-  let t, desc, img; const m = /^\/(product-info|category|store|services|blog|p)\/([\w-]+)$/.exec(path);
+export async function withMeta(html, path) {
+  let t, desc, img, data; const m = /^\/(product-info|category|store|services|blog|p)\/([\w-]+)$/.exec(path);
   try {
-    if (m?.[1] === 'product-info') { const p = await db.one(`select p.*, (select coalesce(url,'/api/v1/media/'||media_id) from product_images where product_id=p.id order by position limit 1) img from products p where (slug=$1 or legacy_id=$1) and status='published'`, [m[2]]); if (p) [t, desc, img] = [p.seo_title || p.name, p.seo_description || p.description, p.img]; }
+    if (m?.[1] === 'product-info') { const p = await db.one(`select p.*, (select coalesce(url,'/api/v1/media/'||media_id) from product_images where product_id=p.id order by position limit 1) img from products p join vendors ven on ven.id=p.vendor_id and ven.status='approved' where (p.slug=$1 or p.legacy_id=$1) and p.status='published'`, [m[2]]);
+      if (p) {
+        [t, desc, img] = [p.seo_title || p.name, p.seo_description || p.description, p.img];
+        const v = await db.one(`select v.sku, v.price_minor, coalesce((select sum(on_hand-reserved) from stock_levels where variant_id=v.id),0)::int stock from variants v where v.product_id=$1 and v.active order by v.price_minor limit 1`, [p.id]), { market } = await getSettings(['market']);
+        // Only what the page itself shows. Ratings are left out rather than guessed.
+        data = { '@context': 'https://schema.org', '@type': 'Product', name: p.name, description: p.description || undefined, image: img ? abs(img) : undefined, sku: v?.sku, ...(v && { offers: { '@type': 'Offer', url: config.publicUrl + path, priceCurrency: market.currency, price: (v.price_minor / 10 ** new Intl.NumberFormat('en', { style: 'currency', currency: market.currency }).resolvedOptions().maximumFractionDigits).toString(), availability: `https://schema.org/${v.stock > 0 ? 'InStock' : 'OutOfStock'}` } }) };
+      } }
     if (m?.[1] === 'category') { const c = await db.one('select * from categories where slug=$1 and active', [m[2]]); if (c) [t, desc] = [c.name, c.description]; }
     if (m?.[1] === 'store') { const v = await db.one(`select * from vendors where slug=$1 and status='approved'`, [m[2]]); if (v) [t, desc] = [v.name, v.description]; }
     if (m?.[1] === 'services') { const s = await db.one(`select * from services where slug=$1 and status='published'`, [m[2]]); if (s) [t, desc] = [s.title, s.description]; }
@@ -71,5 +78,5 @@ async function withMeta(html, path) {
   } catch (e) { log.warn({ err: e.message, path }, 'meta lookup failed'); }
   const url = config.publicUrl + path, title = t ? `${t} | ApseShopping` : null;
   if (title) html = html.replace(/<title>.*?<\/title>/, () => `<title>${esc(title)}</title>`).replace(/<meta name="description"[^>]*>/, () => `<meta name="description" content="${esc((desc || '').slice(0, 170))}"/>`);
-  return html.replace('</head>', () => `<link rel="canonical" href="${esc(url)}"/><meta property="og:url" content="${esc(url)}"/><meta property="og:site_name" content="ApseShopping"/>${title ? `<meta property="og:title" content="${esc(title)}"/><meta property="og:description" content="${esc((desc || '').slice(0, 200))}"/>` : ''}${img ? `<meta property="og:image" content="${esc(img.startsWith('/') ? config.publicUrl + img : img)}"/><meta name="twitter:card" content="summary_large_image"/>` : ''}</head>`);
+  return html.replace('</head>', () => `<link rel="canonical" href="${esc(url)}"/><meta property="og:url" content="${esc(url)}"/><meta property="og:site_name" content="ApseShopping"/>${title ? `<meta property="og:title" content="${esc(title)}"/><meta property="og:description" content="${esc((desc || '').slice(0, 200))}"/>` : ''}${img ? `<meta property="og:image" content="${esc(abs(img))}"/><meta name="twitter:card" content="summary_large_image"/>` : ''}${data ? `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>` : ''}</head>`);
 }

@@ -6,14 +6,14 @@ Base path: `/api/v1`. All amounts are integers in the minor unit of the currency
 
 Web clients authenticate with the `apse_session` httpOnly cookie and must send `X-Apse-Client: web` on every write. Native clients send `Authorization: Bearer <token>`. Checkout and payment creation accept an `Idempotency-Key` header.
 
-109 routes.
+110 routes.
 
 ## admin
 
 | Method | Path | Access | What it does | Input |
 |---|---|---|---|---|
 | GET | `/admin/settings` | `settings.manage` | All platform settings |  |
-| PATCH | `/admin/settings/:key` | `settings.manage` | Change one settings group | `body { value: record }` |
+| PATCH | `/admin/settings/:key` | `settings.manage` | Change one settings group | `body any` |
 | POST | `/admin/messages/:id/retry` | `system.read` | Requeue a failed or unconfigured message |  |
 | GET | `/admin/meta` | Staff | Sections, fields and actions available to this staff member |  |
 | GET | `/admin/r/:key` | Staff | List, search, filter, sort or export (format=csv) |  |
@@ -24,7 +24,7 @@ Web clients authenticate with the `apse_session` httpOnly cookie and must send `
 | GET | `/admin/content/:id/preview` | `content.read` | Draft preview |  |
 | GET | `/admin/integrations` | `system.read` | What is configured, and what each integration still needs |  |
 | GET | `/admin/analytics` | Staff | Report areas this person may open |  |
-| GET | `/admin/analytics/:area` | Staff | Metrics with definitions and data status; table=<key> downloads CSV | `query { from?: date, to?: date, table?: string }` |
+| GET | `/admin/analytics/:area` | Staff | Metrics with definitions and data status; table=<key> downloads CSV | `query any` |
 | GET | `/admin/queue` | Staff | Work waiting for this staff member |  |
 | GET | `/admin/system` | `system.read` | Health of the database, queue, messaging and backups |  |
 
@@ -32,26 +32,26 @@ Web clients authenticate with the `apse_session` httpOnly cookie and must send `
 
 | Method | Path | Access | What it does | Input |
 |---|---|---|---|---|
-| POST | `/auth/register` | Anyone | Create a customer account. Roles are never accepted from the client. | `body { name: string, email: email, phone?: string, password: string, client: web/android/ios="web", source?: string }` |
-| POST | `/auth/login` | Anyone | Sign in. Web gets an httpOnly cookie; native apps get a bearer token. | `body { email: email, password: string, otp?: string, client: web/android/ios="web" }` |
+| POST | `/auth/register` | Anyone | Create a customer account. Roles are never accepted from the client. | `body any` |
+| POST | `/auth/login` | Anyone | Sign in. Web gets an httpOnly cookie; native apps get a bearer token. | `body any` |
 | POST | `/auth/logout` | Signed in | End this session |  |
-| POST | `/auth/verify-email` | Anyone | Confirm email address | `body { token: string }` |
+| POST | `/auth/verify-email` | Anyone | Confirm email address | `body any` |
 | POST | `/auth/resend-verification` | Signed in | Send the confirmation email again |  |
-| POST | `/auth/forgot-password` | Anyone | Request a reset link; the response is the same for unknown emails | `body { email: email }` |
-| POST | `/auth/reset-password` | Anyone | Set a new password and end every session | `body { token: string, password: string }` |
-| POST | `/auth/change-password` | Signed in | Change password and end other sessions | `body { current: string, password: string }` |
-| POST | `/auth/mfa/setup` | Signed in | Begin two-step verification | `body { password: string }` |
-| POST | `/auth/mfa/confirm` | Signed in | Turn on two-step verification | `body { otp: string }` |
+| POST | `/auth/forgot-password` | Anyone | Request a reset link; the response is the same for unknown emails | `body any` |
+| POST | `/auth/reset-password` | Anyone | Set a new password and end every session | `body any` |
+| POST | `/auth/change-password` | Signed in | Change password and end other sessions | `body any` |
+| POST | `/auth/mfa/setup` | Signed in | Begin two-step verification | `body any` |
+| POST | `/auth/mfa/confirm` | Signed in | Turn on two-step verification | `body any` |
 
 ## bookings
 
 | Method | Path | Access | What it does | Input |
 |---|---|---|---|---|
-| GET | `/bookings` | Signed in | Your bookings | `query { limit: number=24, offset: number=0 }` |
+| GET | `/bookings` | Signed in | Your bookings | `query any` |
 | GET | `/bookings/:id` | Signed in | Booking and its messages |  |
-| POST | `/bookings/:id/messages` | Signed in | Message about a booking | `body { body: string }` |
+| POST | `/bookings/:id/messages` | Signed in | Message about a booking | `body any` |
 | POST | `/bookings/:id/cancel` | Signed in | Cancel your booking |  |
-| POST | `/bookings/:id/review` | Signed in | Review a completed service | `body { rating: number, title?: string, body: string="" }` |
+| POST | `/bookings/:id/review` | Signed in | Review a completed service | `body any` |
 
 ## brands
 
@@ -63,17 +63,17 @@ Web clients authenticate with the `apse_session` httpOnly cookie and must send `
 
 | Method | Path | Access | What it does | Input |
 |---|---|---|---|---|
-| POST | `/business-account` | Signed in | Apply for wholesale access | `body { company: string, tax_id?: string, website?: url, city?: string, region?: string, country?: string }` |
+| POST | `/business-account` | Signed in | Apply for wholesale access | `body any` |
 | GET | `/business-account` | Signed in | Your wholesale application |  |
 
 ## cart
 
 | Method | Path | Access | What it does | Input |
 |---|---|---|---|---|
-| GET | `/cart` | Signed in | Your cart, priced by the server | `query { channel: retail/wholesale="retail", promo?: string }` |
-| POST | `/cart/quote` | Anyone | Price a guest basket | `body { items: [{ variant_id: uuid, qty: number }], channel: retail/wholesale="retail", promo?: string }` |
-| PUT | `/cart/items/:variantId` | Signed in | Set a quantity; 0 removes the line | `body { qty: number }` |
-| POST | `/cart/merge` | Signed in | Merge a guest basket after sign-in (larger quantity wins) | `body { items: [{ variant_id: uuid, qty: number }] }` |
+| GET | `/cart` | Signed in | Your cart, priced by the server | `query any` |
+| POST | `/cart/quote` | Anyone | Price a guest basket | `body any` |
+| PUT | `/cart/items/:variantId` | Signed in | Set a quantity; 0 removes the line | `body any` |
+| POST | `/cart/merge` | Signed in | Merge a guest basket after sign-in (larger quantity wins) | `body any` |
 
 ## categories
 
@@ -85,7 +85,7 @@ Web clients authenticate with the `apse_session` httpOnly cookie and must send `
 
 | Method | Path | Access | What it does | Input |
 |---|---|---|---|---|
-| POST | `/checkout` | Signed in | Place an order from your cart. Send an Idempotency-Key header so a retry cannot order twice. | `body { address: { label?: string\|null, name: string, phone: string, line1: string, line2?: string\|null, city: string, region?: string\|null, postal_code: string, country: string }, payment_method: string, channel: retail/wholesale="retail", promo?: string, phone?: string, client: web/android/ios="web", utm?: record, po_reference?: string }` |
+| POST | `/checkout` | Signed in | Place an order from your cart. Send an Idempotency-Key header so a retry cannot order twice. | `body any` |
 
 ## config
 
@@ -97,84 +97,85 @@ Web clients authenticate with the `apse_session` httpOnly cookie and must send `
 
 | Method | Path | Access | What it does | Input |
 |---|---|---|---|---|
-| GET | `/content` | Anyone | Published content by type (comma-separated) | `query { type: string, limit: number=24, offset: number=0 }` |
+| GET | `/content` | Anyone | Published content by type (comma-separated) | `query any` |
 | GET | `/content/:type/:slug` | Anyone | One published page |  |
 
 ## dev
 
 | Method | Path | Access | What it does | Input |
 |---|---|---|---|---|
-| POST | `/dev/sandbox-payments/:id` | Signed in | Development only: finish a sandbox payment through the signed webhook | `body { outcome: succeeded/failed }` |
+| POST | `/dev/sandbox-payments/:id` | Signed in | Development only: finish a sandbox payment through the signed webhook | `body any` |
 
 ## enquiries
 
 | Method | Path | Access | What it does | Input |
 |---|---|---|---|---|
-| POST | `/enquiries` | Anyone | Contact, wholesale, trade and trade-in forms. Creates a CRM lead. | `body { source: contact/wholesale/import_export/trade_in/service, name: string, email?: email, phone?: string, company?: string, interest?: string, message?: string, detail: record={}, website?: string }` |
+| POST | `/enquiries` | Anyone | Contact, wholesale, trade and trade-in forms. Creates a CRM lead. | `body any` |
 
 ## events
 
 | Method | Path | Access | What it does | Input |
 |---|---|---|---|---|
-| POST | `/events` | Anyone | First-party analytics event (sent only after the visitor allows analytics) | `body { name: page_view/product_view/add_to_cart/checkout_started/purchase, visitor?: string, platform: web/android/ios="web", path?: string, props: record={}, utm: { source?: string, medium?: string, campaign?: string }={} }` |
+| POST | `/events` | Anyone | First-party analytics event (sent only after the visitor allows analytics) | `body any` |
 
 ## invoices
 
 | Method | Path | Access | What it does | Input |
 |---|---|---|---|---|
-| POST | `/invoices/:id/pay` | Signed in | Pay an RFQ or booking invoice | `body { provider: string, phone?: string, client: web/android/ios="web" }` |
+| POST | `/invoices/:id/pay` | Signed in | Pay an RFQ or booking invoice | `body any` |
 | GET | `/invoices/:id` | Signed in | Invoice you received or issued |  |
 
 ## lookup
 
 | Method | Path | Access | What it does | Input |
 |---|---|---|---|---|
-| GET | `/lookup/:key` | Signed in | Search records for a form picker | `query { q: string="", id?: string, as: admin/vendor="admin" }` |
+| GET | `/lookup/:key` | Signed in | Search records for a form picker | `query any` |
 
 ## me
 
 | Method | Path | Access | What it does | Input |
 |---|---|---|---|---|
-| GET | `/me/notifications` | Signed in | In-app notifications | `query { limit: number=24, offset: number=0 }` |
-| POST | `/me/notifications/read` | Signed in | Mark one or all notifications read | `body { id?: uuid }` |
+| GET | `/me/notifications` | Signed in | In-app notifications | `query any` |
+| POST | `/me/notifications/read` | Signed in | Mark one or all notifications read | `body any` |
 | GET | `/me/notification-preferences` | Signed in | Channel preferences |  |
-| PUT | `/me/notification-preferences` | Signed in | Change one preference; marketing changes are recorded as consent | `body { channel: email/sms/whatsapp/push, topic: transactional/marketing, enabled: boolean }` |
-| POST | `/me/devices` | Signed in | Register a push token | `body { token: string, platform: android/ios }` |
+| PUT | `/me/notification-preferences` | Signed in | Change one preference; marketing changes are recorded as consent | `body any` |
+| POST | `/me/devices` | Signed in | Register a push token | `body any` |
+| DELETE | `/me/devices` | Signed in | Stop notifications to this phone. Signing out does this too | `body any` |
 | GET | `/me` | Anyone | Signed-in user, or null |  |
-| PATCH | `/me` | Signed in | Update profile | `body { name?: string, phone?: string\|null }` |
+| PATCH | `/me` | Signed in | Update profile | `body any` |
 | GET | `/me/sessions` | Signed in | Active sessions |  |
 | DELETE | `/me/sessions/:id` | Signed in | End one of your sessions |  |
 | GET | `/me/addresses` | Signed in | Saved addresses |  |
-| POST | `/me/addresses` | Signed in | Save an address | `body { label?: string\|null, name: string, phone: string, line1: string, line2?: string\|null, city: string, region?: string\|null, postal_code: string, country: string, is_default: boolean=false }` |
+| POST | `/me/addresses` | Signed in | Save an address | `body any` |
 | DELETE | `/me/addresses/:id` | Signed in | Delete an address |  |
 | GET | `/me/data-export` | Signed in | Download everything held about you |  |
-| POST | `/me/deletion-request` | Signed in | Ask for the account to be deleted | `body { password: string, reason?: string }` |
+| POST | `/me/deletion-request` | Signed in | Ask for the account to be deleted | `body any` |
 | GET | `/me/invoices` | Signed in | Your invoices |  |
 
 ## media
 
 | Method | Path | Access | What it does | Input |
 |---|---|---|---|---|
-| POST | `/media` | Signed in | Upload a file (raw body, 8 MB max). Type is detected from content. | `query { name?: string, alt?: string, origin?: uploaded/photograph/illustration/generated, licence?: string, vendor_id?: uuid, tags?: string }` |
+| POST | `/media` | Signed in | Upload a file (raw body, 8 MB max). Type is detected from content. | `query any` |
 | GET | `/media/:id` | Anyone | Serve a file |  |
 
 ## newsletter
 
 | Method | Path | Access | What it does | Input |
 |---|---|---|---|---|
-| POST | `/newsletter` | Anyone | Start a double opt-in subscription | `body { email: email, source: string="footer" }` |
-| POST | `/newsletter/confirm` | Anyone | Confirm a subscription | `body { token: string }` |
-| POST | `/newsletter/unsubscribe` | Anyone | Unsubscribe from marketing email | `body { id: uuid }` |
+| POST | `/newsletter` | Anyone | Start a double opt-in subscription | `body any` |
+| POST | `/newsletter/confirm` | Anyone | Confirm a subscription | `body any` |
+| POST | `/newsletter/unsubscribe` | Anyone | Unsubscribe from marketing email | `body any` |
 
 ## orders
 
 | Method | Path | Access | What it does | Input |
 |---|---|---|---|---|
-| POST | `/orders/:id/pay` | Signed in | Start or restart online payment for an order | `body { provider: string, phone?: string, client: web/android/ios="web" }` |
-| GET | `/orders` | Signed in | Your orders | `query { limit: number=24, offset: number=0 }` |
+| POST | `/orders/:id/pay` | Signed in | Start or restart online payment for an order | `body any` |
+| GET | `/orders` | Signed in | Your orders | `query any` |
 | GET | `/orders/:id` | Signed in | Order detail with parcels, tracking, returns and refunds |  |
-| POST | `/orders/:id/cancel` | Signed in | Cancel before anything ships | `body { reason: string }` |
-| POST | `/orders/items/:id/return` | Signed in | Request a return | `body { qty: number, reason: damaged/wrong_item/not_as_described/changed_mind/other, detail?: string, resolution: refund/exchange="refund" }` |
+| POST | `/orders/:id/cancel` | Signed in | Cancel before anything ships | `body any` |
+| POST | `/orders/items/:id/return` | Signed in | Request a return | `body any` |
 
 ## payments
 
@@ -186,9 +187,9 @@ Web clients authenticate with the `apse_session` httpOnly cookie and must send `
 
 | Method | Path | Access | What it does | Input |
 |---|---|---|---|---|
-| GET | `/products` | Anyone | Search, filter and sort products | `query { limit: number=24, offset: number=0, q?: string, category?: string, brand?: string, vendor?: string, tag?: string, min?: number, max?: number, in_stock?: true, rating?: number, featured?: true, channel: retail/wholesale="retail", ids?: string, sort: relevance/newest/price_asc/price_desc/rating="relevance" }` |
+| GET | `/products` | Anyone | Search, filter and sort products | `query any` |
 | GET | `/products/:slug` | Anyone | Product detail by slug, id or legacy id |  |
-| POST | `/products/:id/reviews` | Signed in | Review a product you received | `body { rating: number, title?: string, body: string="" }` |
+| POST | `/products/:id/reviews` | Signed in | Review a product you received | `body any` |
 
 ## quotations
 
@@ -200,11 +201,11 @@ Web clients authenticate with the `apse_session` httpOnly cookie and must send `
 
 | Method | Path | Access | What it does | Input |
 |---|---|---|---|---|
-| POST | `/rfqs` | Signed in | Request a quotation | `body { title: string, description: string, category?: string, trade_type: string="wholesale", qty: number, unit: string="units", target_unit_minor?: number, needed_by?: date, city?: string, region?: string, postal_code?: string, country?: string, sample_required: boolean=false, delivery: full/installments="full", quality_requirements?: string, contact: { name: string, phone: string, company?: string } }` |
-| GET | `/rfqs` | Signed in | Requests you made, or were invited to quote | `query { limit: number=24, offset: number=0, as: buyer/vendor="buyer" }` |
+| POST | `/rfqs` | Signed in | Request a quotation | `body any` |
+| GET | `/rfqs` | Signed in | Requests you made, or were invited to quote | `query any` |
 | GET | `/rfqs/:id` | Signed in | Request with the quotes and messages you are allowed to see |  |
-| POST | `/rfqs/:id/messages` | Signed in | Message a vendor, or the buyer | `body { body: string, vendor_id?: uuid }` |
-| POST | `/rfqs/:id/quotations` | Signed in | Submit or revise a quote (vendor), or counter-offer (buyer) | `body { unit_minor: number, qty: number, shipping_minor: number=0, moq?: number, lead_time_days?: number, shipping_terms?: string, notes?: string, valid_until: date, vendor_id?: uuid }` |
+| POST | `/rfqs/:id/messages` | Signed in | Message a vendor, or the buyer | `body any` |
+| POST | `/rfqs/:id/quotations` | Signed in | Submit or revise a quote (vendor), or counter-offer (buyer) | `body any` |
 | POST | `/rfqs/:id/delivered` | Signed in | Vendor marks an agreed, paid order as delivered |  |
 | POST | `/rfqs/:id/confirm-delivery` | Signed in | Buyer confirms delivery, which releases the vendor’s funds for settlement |  |
 | POST | `/rfqs/:id/cancel` | Signed in | Withdraw a request before agreement |  |
@@ -213,26 +214,26 @@ Web clients authenticate with the `apse_session` httpOnly cookie and must send `
 
 | Method | Path | Access | What it does | Input |
 |---|---|---|---|---|
-| GET | `/search/suggestions` | Anyone | Type-ahead suggestions | `query { q: string }` |
+| GET | `/search/suggestions` | Anyone | Type-ahead suggestions | `query any` |
 
 ## services
 
 | Method | Path | Access | What it does | Input |
 |---|---|---|---|---|
-| GET | `/services` | Anyone | Published services | `query { limit: number=24, offset: number=0, q?: string, category?: string, city?: string }` |
+| GET | `/services` | Anyone | Published services | `query any` |
 | GET | `/services/:slug` | Anyone | Service with hours and reviews |  |
-| GET | `/services/:slug/slots` | Anyone | Free slots on a date | `query { date: date }` |
-| POST | `/services/:slug/book` | Signed in | Book a free slot | `body { starts_at: datetime, address?: string, notes?: string }` |
+| GET | `/services/:slug/slots` | Anyone | Free slots on a date | `query any` |
+| POST | `/services/:slug/book` | Signed in | Book a free slot | `body any` |
 
 ## tickets
 
 | Method | Path | Access | What it does | Input |
 |---|---|---|---|---|
-| POST | `/tickets` | Signed in | Open a support request | `body { subject: string, body: string, category: general/order/payment/return/account/seller/service="general", order_id?: uuid }` |
-| GET | `/tickets` | Signed in | Your support requests | `query { limit: number=24, offset: number=0 }` |
+| POST | `/tickets` | Signed in | Open a support request | `body any` |
+| GET | `/tickets` | Signed in | Your support requests | `query any` |
 | GET | `/tickets/:id` | Signed in | Your request and its replies. Internal notes are never included. |  |
-| POST | `/tickets/:id/messages` | Signed in | Reply; reopens a resolved request | `body { body: string }` |
-| POST | `/tickets/:id/feedback` | Signed in | Rate a resolved request | `body { rating: number, comment?: string }` |
+| POST | `/tickets/:id/messages` | Signed in | Reply; reopens a resolved request | `body any` |
+| POST | `/tickets/:id/feedback` | Signed in | Rate a resolved request | `body any` |
 
 ## vendor
 
@@ -244,14 +245,14 @@ Web clients authenticate with the `apse_session` httpOnly cookie and must send `
 | POST | `/vendor/r/:key` | Vendor member | Create |  |
 | PATCH | `/vendor/r/:key/:id` | Vendor member | Update |  |
 | POST | `/vendor/r/:key/:id/actions/:action` | Vendor member | Run a workflow action |  |
-| GET | `/vendor/analytics` | Vendor member | Your own sales, fulfilment and balance | `query { from?: date, to?: date, table?: string }` |
+| GET | `/vendor/analytics` | Vendor member | Your own sales, fulfilment and balance | `query any` |
 
 ## vendors
 
 | Method | Path | Access | What it does | Input |
 |---|---|---|---|---|
 | GET | `/vendors/:slug` | Anyone | Public storefront of an approved vendor |  |
-| POST | `/vendors/apply` | Signed in | Apply to sell products or services | `body { name: string, kind: products/services/both, contact_name: string, contact_phone: string, city: string, region?: string, country: string, tax_id?: string, description: string }` |
+| POST | `/vendors/apply` | Signed in | Apply to sell products or services | `body any` |
 
 ## webhooks
 
