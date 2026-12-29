@@ -76,27 +76,9 @@ xcodebuild test -project ApseShopping.xcodeproj -scheme ApseShopping \
 
 ## Universal links
 
-`apse://` links work without setup. Links to the website open the app only once the website serves this file at `https://<APSE_LINK_HOST>/.well-known/apple-app-site-association`, as `application/json`, without a redirect:
+`apse://` links work without setup. Links to the website open the app once `APPLE_APP_ID` (your team ID, a dot, then the bundle ID) is set on the server, which then serves `/.well-known/apple-app-site-association`. If the shop stays on Vercel, add a rewrite there from `/.well-known/:path*` to the API's address. Check that the address returns JSON and not the website's `index.html`.
 
-```json
-{
-  "applinks": {
-    "details": [{
-      "appIDs": ["<TEAM_ID>.<BUNDLE_ID>"],
-      "components": [
-        { "/": "/product-info/*" },
-        { "/": "/category/*" },
-        { "/": "/my-orders" },
-        { "/": "/payment/return/*" }
-      ]
-    }]
-  }
-}
-```
-
-The file name has no extension, so set its content type in `vercel.json` under `headers`. After deploying, check that the address returns the JSON and not the website's `index.html`.
-
-After paying, the provider sends the customer to `/payment/return/:id?app=1` on the website. That page tells them to return to the app. For the payment sheet to close by itself, the page also has to redirect to `apse://payment/return/:id`. Until then the customer closes the sheet, and the app checks the payment either way.
+After paying, the provider sends the customer to `/payment/return/:id?app=1` on the website. That page opens `apse://payment/return/:id` once the result is known, which closes the payment sheet. The app then asks the server what happened, and does the same if the customer closes the sheet.
 
 ## Push notifications
 
@@ -108,7 +90,7 @@ Not working yet: the app reports "not available in this version" and never asks 
 4. Write a `PushTokenProvider` that exchanges the Apple token for a Firebase token, and pass it to `PushRegistrar` in `AppDelegate`.
 5. Update the privacy manifest for Firebase.
 
-The server cannot yet forget a device or put a link in a notification, so the app stops delivery itself on sign-out and opens the orders list when a notification is tapped.
+Signing out ends notifications to that phone on the server. A message's `link` data field holds a site path such as `/my-orders?order=…`; the app opens the orders list until step 4 reads it.
 
 ## Known limits
 
