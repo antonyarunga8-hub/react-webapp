@@ -1,0 +1,10 @@
+{
+ "error": {
+  "code": "validation_failed",
+  "message": "Enter a valid postal code.",
+  "requestId": "2cab7e6f-0c56-4f2b-91f8-87ae2ab7522a",
+  "fields": {
+   "address.postal_code": "Enter a valid postal code."
+  }
+ }
+}

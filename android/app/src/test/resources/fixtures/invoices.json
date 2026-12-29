@@ -1,0 +1,28 @@
+{
+ "items": [
+  {
+   "id": "8aad92dd-825f-4ebe-b529-a989bb5a01ca",
+   "number": "INV-2612-000002",
+   "kind": "customer",
+   "status": "paid",
+   "currency": "INR",
+   "total_minor": 254800,
+   "issued_at": "2026-12-29T16:48:21.888Z",
+   "due_at": null,
+   "order_id": "f0f49f77-3a9e-4681-971e-3af4037dec40",
+   "rfq_id": null
+  },
+  {
+   "id": "0e90e30b-0b40-43d4-93cb-720fe386ad5c",
+   "number": "INV-2612-000001",
+   "kind": "customer",
+   "status": "issued",
+   "currency": "INR",
+   "total_minor": 254800,
+   "issued_at": "2026-12-29T16:48:21.859Z",
+   "due_at": null,
+   "order_id": "201000b6-865c-449e-ac68-a09c84d3e511",
+   "rfq_id": null
+  }
+ ]
+}

@@ -1,0 +1,115 @@
+{
+ "item": {
+  "id": "3f9da68d-bed8-46f9-a741-ee111198041a",
+  "order_id": "201000b6-865c-449e-ac68-a09c84d3e511",
+  "number": "ORD-2612-000001-V01",
+  "vendor_id": "7a69e35b-db7c-4735-8286-3b68847f68ac",
+  "status": "delivered",
+  "subtotal_minor": 249900,
+  "discount_minor": 0,
+  "shipping_minor": 4900,
+  "tax_minor": 0,
+  "total_minor": 254800,
+  "commission_bps": 1000,
+  "commission_minor": 24990,
+  "weight_g": 300,
+  "settlement_id": null,
+  "delivered_at": "2026-12-29T16:48:37.551Z",
+  "created_at": "2026-12-29T16:48:21.859Z",
+  "updated_at": "2026-12-29T16:48:37.551Z",
+  "payable_minor": 229810,
+  "vendor_name": "ApseShopping",
+  "order_number": "ORD-2612-000001",
+  "customer_name": "Fixture Buyer",
+  "address": {
+   "city": "Hubli",
+   "name": "Fixture Buyer",
+   "line1": "1 Test Road",
+   "phone": "9000000000",
+   "country": "IN",
+   "postal_code": "580020"
+  },
+  "payment_status": "unpaid",
+  "payment_method": "cod",
+  "currency": "INR",
+  "items": "Bluetooth Earphones — Active Noise Cancelling Pro × 1"
+ },
+ "sections": [
+  {
+   "title": "Items",
+   "type": "table",
+   "columns": [
+    "name",
+    "sku",
+    "qty",
+    "unit_minor",
+    "line_minor"
+   ],
+   "rows": [
+    {
+     "id": "5378b7b4-d618-4a71-adb3-d70e13068b5e",
+     "vendor_order_id": "3f9da68d-bed8-46f9-a741-ee111198041a",
+     "product_id": "12b1b669-40ba-41a7-8f2b-61a6333a5ac3",
+     "variant_id": "bb96993b-830a-48a9-a240-5b9ff4abee03",
+     "name": "Bluetooth Earphones — Active Noise Cancelling Pro",
+     "sku": "DEMO-EAR-002",
+     "options": {},
+     "image_url": null,
+     "qty": 1,
+     "unit_minor": 249900,
+     "line_minor": 249900,
+     "discount_minor": 0,
+     "tax_minor": 0,
+     "returned_qty": 0
+    }
+   ]
+  },
+  {
+   "title": "Pick from",
+   "type": "table",
+   "columns": [
+    "warehouse",
+    "sku",
+    "qty",
+    "state"
+   ],
+   "rows": [
+    {
+     "warehouse": "Fixture warehouse",
+     "sku": "DEMO-EAR-002",
+     "qty": 1,
+     "state": "shipped"
+    }
+   ]
+  },
+  {
+   "title": "Tracking",
+   "type": "table",
+   "columns": [
+    "at",
+    "status",
+    "location",
+    "note"
+   ],
+   "rows": [
+    {
+     "id": 1,
+     "shipment_id": "c7053fed-1db6-491b-a067-6aebf19c8077",
+     "at": "2026-12-29T16:48:37.538Z",
+     "status": "dispatched",
+     "note": null,
+     "location": null
+    },
+    {
+     "id": 2,
+     "shipment_id": "c7053fed-1db6-491b-a067-6aebf19c8077",
+     "at": "2026-12-29T16:48:37.548Z",
+     "status": "delivered",
+     "note": null,
+     "location": null
+    }
+   ]
+  }
+ ],
+ "actions": []
+}
