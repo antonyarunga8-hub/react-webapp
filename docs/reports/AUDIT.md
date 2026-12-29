@@ -28,3 +28,4 @@ Findings in the original site (commit `bfd6608`), by severity.
 - Notifications could keep going to a phone after its owner signed out.
 - A payment that arrived after the stock hold ended would have been kept; it is now refunded.
 - Moving to newer validation software would have broken settings and orders with campaign tags; tests now cover both.
+- Products of a suspended seller could still be opened by direct link.

@@ -32,6 +32,7 @@ export default function ProductCard({ product: p }) {
         {p.vendor_name && <p className="muted">{p.vendor_name}</p>}
         <Stars value={p.rating_avg} count={p.rating_count} size={12} />
         {p.wholesale ? <p className="price"><strong>{money(p.wholesale.price_minor)}</strong><span className="muted">from {p.wholesale.moq} units</span></p> : <Price v={v} />}
+        {p.image_is_illustration && <p className="muted">Illustration, not a photograph</p>}
         {p.is_demo && <p className="muted">Test listing</p>}
       </div>
       <div className="card-foot">

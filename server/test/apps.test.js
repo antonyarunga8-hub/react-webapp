@@ -42,3 +42,10 @@ test('search engines get the real price and stock, and names can not break out o
   assert.equal(ld.offers.price, '123.45'); assert.equal(ld.offers.priceCurrency, 'INR'); assert.match(ld.offers.availability, /InStock|OutOfStock/); assert.ok(!html.includes('<script>alert')); assert.equal(ld.aggregateRating, undefined);
   await db.query(`update vendors set status='suspended' where id=(select vendor_id from products where slug=$1)`, [slug]); assert.ok(!(await withMeta(shell, `/product-info/${slug}`)).includes('ld+json'));
 });
+test('saved trade items stay listed, and a suspended seller\'s products disappear everywhere', async () => {
+  const s = await seller(await person('admin')), p = await s.product({ retail_enabled: false, wholesale: { wholesale_price_minor: 8000, wholesale_moq: 5 } }), list = async () => (await ok(client().get(`/products?ids=${p.id}`))).items;
+  const [row] = await list(); assert.equal(row.id, p.id); assert.equal(row.image_is_illustration, false);
+  const m = await db.one(`insert into media_assets(file_name,mime,size_bytes,sha256,origin,is_public) values ('a.png','image/png',1,'x','illustration',true) returning id`); await db.query('insert into product_images(product_id,media_id) values ($1,$2)', [p.id, m.id]); assert.equal((await list())[0].image_is_illustration, true);
+  assert.equal((await client().get(`/products/${row.slug}`)).status, 200);
+  await db.query(`update vendors set status='suspended' where id=$1`, [s.vendor]); assert.equal((await list()).length, 0); assert.equal((await client().get(`/products/${row.slug}`)).status, 404); assert.equal((await s.get(`/products/${row.slug}`)).status, 200);
+});

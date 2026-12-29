@@ -9,6 +9,7 @@ const LIVE = `p.status='published' and ven.status='approved'`;
 const CARD = `p.id, p.legacy_id, p.slug, p.name, p.emoji, p.featured, p.is_demo, p.rating_avg, p.rating_count, p.tags, p.published_at, p.weight_g, p.wholesale_enabled, p.retail_enabled, p.returnable,
   c.name category_name, c.slug category_slug, b.name brand_name, ven.name vendor_name, ven.slug vendor_slug,
   (select coalesce(url,'/api/v1/media/'||media_id) from product_images where product_id=p.id order by position limit 1) image_url,
+  coalesce((select m.origin in ('illustration','generated') from product_images i left join media_assets m on m.id=i.media_id where i.product_id=p.id order by i.position limit 1),false) image_is_illustration,
   (select jsonb_build_object('id',v.id,'price_minor',v.price_minor,'compare_at_minor',v.compare_at_minor,'sku',v.sku) from variants v where v.product_id=p.id and v.active order by v.position, v.price_minor limit 1) default_variant,
   (select count(*)::int from variants v where v.product_id=p.id and v.active) variant_count,
   (select coalesce(sum(s.on_hand-s.reserved),0)::int from stock_levels s join variants v on v.id=s.variant_id where v.product_id=p.id and v.active) available`;
@@ -16,7 +17,7 @@ const FROM = `from products p join vendors ven on ven.id=p.vendor_id left join c
 
 route('get', '/products', { auth: 'public', summary: 'Search, filter and sort products', query: { ...paging, q: z.string().trim().max(100).optional(), category: z.string().max(80).optional(), brand: z.string().max(80).optional(), vendor: z.string().max(80).optional(), tag: z.string().max(80).optional(), min: z.coerce.number().int().min(0).optional(), max: z.coerce.number().int().min(0).optional(), in_stock: z.enum(['true']).optional(), rating: z.coerce.number().min(1).max(5).optional(), featured: z.enum(['true']).optional(), channel: z.enum(['retail', 'wholesale']).default('retail'), ids: z.string().max(2000).optional(), sort: z.enum(['relevance', 'newest', 'price_asc', 'price_desc', 'rating']).default('relevance') } }, async ({ d, query: f, user }) => {
   const w = [LIVE], a = []; const p = v => `$${a.push(v)}`;
-  w.push(f.channel === 'wholesale' ? 'p.wholesale_enabled' : 'p.retail_enabled');
+  if (!f.ids) w.push(f.channel === 'wholesale' ? 'p.wholesale_enabled' : 'p.retail_enabled');
   let rank = 'p.featured desc, p.published_at desc nulls last';
   if (f.q) { const q = p(f.q); w.push(`(p.search @@ websearch_to_tsquery('english',${q}) or p.search @@ websearch_to_tsquery('simple',${q}) or p.name ilike '%'||replace(replace(${q},'%','\\%'),'_','\\_')||'%' or word_similarity(${q},p.name) > 0.45 or b.name ilike ${q} or c.name ilike ${q})`); rank = `ts_rank(p.search, websearch_to_tsquery('english',${q})) + word_similarity(${q},p.name) desc`; }
   if (f.category) { const c = p(f.category); w.push(`p.category_id in (with recursive t as (select id from categories where slug=${c} union all select x.id from categories x join t on x.parent_id=t.id) select id from t)`); }
@@ -41,9 +42,9 @@ route('get', '/search/suggestions', { auth: 'public', query: { q: z.string().tri
 });
 route('get', '/products/:slug', { auth: 'public', summary: 'Product detail by slug, id or legacy id' }, async ({ d, params, user }) => {
   const key = params.slug;
-  const p = await d.one(`select ${CARD}, p.description, p.specs, p.seo_title, p.seo_description, p.status, p.vendor_id, ven.city vendor_city ${FROM} where p.slug=$1 or p.legacy_id=$1 or p.id::text=$1`, [key]);
+  const p = await d.one(`select ${CARD}, p.description, p.specs, p.seo_title, p.seo_description, p.status, ven.status vendor_status, p.vendor_id, ven.city vendor_city ${FROM} where p.slug=$1 or p.legacy_id=$1 or p.id::text=$1`, [key]);
   if (!p) throw notFound('Product');
-  if (p.status !== 'published' && !(can(user, 'catalogue.read') || user?.vendors.some(v => v.id === p.vendor_id))) throw notFound('Product');
+  if ((p.status !== 'published' || p.vendor_status !== 'approved') && !(can(user, 'catalogue.read') || user?.vendors.some(v => v.id === p.vendor_id))) throw notFound('Product');
   p.images = await d.many(`select coalesce(i.url,'/api/v1/media/'||i.media_id) url, coalesce(nullif(i.alt,''),$2) alt, coalesce(m.origin,'legacy') origin from product_images i left join media_assets m on m.id=i.media_id where i.product_id=$1 order by i.position`, [p.id, p.name]);
   p.variants = await d.many(`select v.id, v.sku, v.name, v.options, v.price_minor, v.compare_at_minor, (select coalesce(sum(on_hand-reserved),0)::int from stock_levels where variant_id=v.id) available from variants v where v.product_id=$1 and v.active order by position, price_minor`, [p.id]);
   if (user?.wholesale && p.wholesale_enabled) p.wholesale = await d.many(`select v.id variant_id, v.wholesale_price_minor price_minor, v.wholesale_moq moq, coalesce((select jsonb_agg(jsonb_build_object('min_qty',min_qty,'price_minor',price_minor) order by min_qty) from price_tiers where variant_id=v.id),'[]') tiers from variants v where v.product_id=$1 and v.active and v.wholesale_price_minor is not null`, [p.id]);

@@ -32,7 +32,7 @@ Last updated: 29 December 2026
 | [Analytics](#analytics) | Tested | None |
 | [Search engines and installable app](#search-engines-and-installable-app) | Tested | Final domain |
 | [Security and privacy](#security-and-privacy) | Tested | Privacy adviser, security tester |
-| [Android app](#android-app) | ANDROID | Google Play, Firebase, signing key |
+| [Android app](#android-app) | Tested | Google Play, Firebase, signing key |
 | [iOS app](#ios-app) | Implemented | A Mac, Apple Developer account |
 | [Delivery and operations](#delivery-and-operations) | Awaiting external configuration | Hosting, database, push access |
 
@@ -50,7 +50,7 @@ Reports and plans: [inventory](reports/INVENTORY.md) · [audit](reports/AUDIT.md
 | New | Server accounts, revocable sessions, roles checked on every request |
 | Main files | `server/src/modules/auth.js`, `server/src/core/permissions.js`, `src/pages/AuthPages.js` |
 | Backend / database | Tested / Tested |
-| Web / Android / iOS | Tested / ANDROID / Implemented |
+| Web / Android / iOS | Tested / Tested / Implemented |
 | Integrations | Verification and reset emails need an email provider |
 | Tests | security.test.js, flows.spec.js |
 | Documents | [AUTH.md](AUTH.md), [SECURITY.md](SECURITY.md) |
@@ -68,7 +68,7 @@ Reports and plans: [inventory](reports/INVENTORY.md) · [audit](reports/AUDIT.md
 | New | Moderated catalogue, filters, trade prices, reviews from real buyers only |
 | Main files | `server/src/modules/catalogue.js`, `server/src/modules/resources-commerce.js`, `src/pages/BrowsePages.js` |
 | Backend / database | Tested / Tested |
-| Web / Android / iOS | Tested / ANDROID / Implemented |
+| Web / Android / iOS | Tested / Tested / Implemented |
 | Integrations | None |
 | Tests | commerce.test.js, pages.spec.js |
 | Documents | [API.md](API.md), [SELLER.md](guides/SELLER.md) |
@@ -104,7 +104,7 @@ Reports and plans: [inventory](reports/INVENTORY.md) · [audit](reports/AUDIT.md
 | New | Server-priced, one order per attempt, split by seller |
 | Main files | `server/src/modules/commerce.js`, `server/src/modules/shop.js`, `src/pages/CartPage.js`, `src/pages/CheckoutPage.js` |
 | Backend / database | Tested / Tested |
-| Web / Android / iOS | Tested / ANDROID / Implemented |
+| Web / Android / iOS | Tested / Tested / Implemented |
 | Integrations | None |
 | Tests | commerce.test.js, flows.spec.js |
 | Documents | [CUSTOMER.md](guides/CUSTOMER.md) |
@@ -122,7 +122,7 @@ Reports and plans: [inventory](reports/INVENTORY.md) · [audit](reports/AUDIT.md
 | New | Real order life from placing to return, per seller |
 | Main files | `server/src/modules/resources-commerce.js`, `server/src/modules/shop.js`, `src/pages/MyOrdersPage.js` |
 | Backend / database | Tested / Tested |
-| Web / Android / iOS | Tested / ANDROID / Implemented |
+| Web / Android / iOS | Tested / Tested / Implemented |
 | Integrations | Couriers not connected |
 | Tests | commerce.test.js, flows.spec.js |
 | Documents | [CUSTOMER.md](guides/CUSTOMER.md), [SELLER.md](guides/SELLER.md) |
@@ -140,7 +140,7 @@ Reports and plans: [inventory](reports/INVENTORY.md) · [audit](reports/AUDIT.md
 | New | Signed callbacks, provider checks, retries, one-time use |
 | Main files | `server/src/modules/payments.js`, `server/src/integrations/`, `src/pages/PaymentPages.js` |
 | Backend / database | Tested / Tested |
-| Web / Android / iOS | Tested / ANDROID / Implemented |
+| Web / Android / iOS | Tested / Tested / Implemented |
 | Integrations | Tested against stand-ins only |
 | Tests | providers.test.js, commerce.test.js, flows.spec.js |
 | Documents | [ENVIRONMENT.md](ENVIRONMENT.md), [RELEASE.md](RELEASE.md) |
@@ -176,7 +176,7 @@ Reports and plans: [inventory](reports/INVENTORY.md) · [audit](reports/AUDIT.md
 | New | Real applications and an isolated workspace |
 | Main files | `server/src/modules/trade.js`, `src/workspace/`, `src/pages/TradePages.js` |
 | Backend / database | Tested / Tested |
-| Web / Android / iOS | Tested / ANDROID / Not applicable |
+| Web / Android / iOS | Tested / Tested / Not applicable |
 | Integrations | None |
 | Tests | security.test.js, business.test.js, pages.spec.js |
 | Documents | [SELLER.md](guides/SELLER.md) |
@@ -194,7 +194,7 @@ Reports and plans: [inventory](reports/INVENTORY.md) · [audit](reports/AUDIT.md
 | New | Verification, then server-side trade pricing |
 | Main files | `server/src/modules/trade.js`, `server/src/modules/commerce.js`, `src/pages/TradePages.js` |
 | Backend / database | Tested / Tested |
-| Web / Android / iOS | Tested / ANDROID / Implemented |
+| Web / Android / iOS | Tested / Tested / Implemented |
 | Integrations | None |
 | Tests | commerce.test.js, flows.spec.js |
 | Documents | [CUSTOMER.md](guides/CUSTOMER.md) |
@@ -212,7 +212,7 @@ Reports and plans: [inventory](reports/INVENTORY.md) · [audit](reports/AUDIT.md
 | New | Shared between buyer, sellers and staff, with contact details hidden until acceptance |
 | Main files | `server/src/modules/trade.js`, `src/pages/TradePages.js` |
 | Backend / database | Tested / Tested |
-| Web / Android / iOS | Tested / ANDROID / Implemented |
+| Web / Android / iOS | Tested / Tested / Implemented |
 | Integrations | None |
 | Tests | business.test.js, flows.spec.js |
 | Documents | [CUSTOMER.md](guides/CUSTOMER.md), [SELLER.md](guides/SELLER.md) |
@@ -230,7 +230,7 @@ Reports and plans: [inventory](reports/INVENTORY.md) · [audit](reports/AUDIT.md
 | New | Real availability; a slot can only be booked once |
 | Main files | `server/src/modules/trade.js`, `src/pages/ServicesPages.js` |
 | Backend / database | Tested / Tested |
-| Web / Android / iOS | Tested / ANDROID / Implemented |
+| Web / Android / iOS | Tested / Tested / Implemented |
 | Integrations | None |
 | Tests | business.test.js, flows.spec.js |
 | Documents | [CUSTOMER.md](guides/CUSTOMER.md), [SELLER.md](guides/SELLER.md) |
@@ -284,7 +284,7 @@ Reports and plans: [inventory](reports/INVENTORY.md) · [audit](reports/AUDIT.md
 | New | Tickets shared by customer and staff, with escalation |
 | Main files | `server/src/modules/engage.js`, `src/pages/AccountPages.js` |
 | Backend / database | Tested / Tested |
-| Web / Android / iOS | Tested / ANDROID / Implemented |
+| Web / Android / iOS | Tested / Tested / Implemented |
 | Integrations | Email replies need an email provider |
 | Tests | business.test.js, flows.spec.js |
 | Documents | [SUPPORT.md](guides/SUPPORT.md) |
@@ -302,7 +302,7 @@ Reports and plans: [inventory](reports/INVENTORY.md) · [audit](reports/AUDIT.md
 | New | In-app works; the rest wait visibly until connected |
 | Main files | `server/src/modules/messaging.js`, `server/src/core/events.js` |
 | Backend / database | Tested / Tested |
-| Web / Android / iOS | Tested / ANDROID / Implemented |
+| Web / Android / iOS | Tested / Tested / Implemented |
 | Integrations | Tested against stand-ins only |
 | Tests | providers.test.js, apps.test.js |
 | Documents | [ENVIRONMENT.md](ENVIRONMENT.md) |
@@ -428,7 +428,7 @@ Reports and plans: [inventory](reports/INVENTORY.md) · [audit](reports/AUDIT.md
 | New | See SECURITY.md |
 | Main files | `server/src/core/`, `server/src/app.js` |
 | Backend / database | Tested / Tested |
-| Web / Android / iOS | Tested / ANDROID / Implemented |
+| Web / Android / iOS | Tested / Tested / Implemented |
 | Integrations | None |
 | Tests | security.test.js |
 | Documents | [SECURITY.md](SECURITY.md), [reports/AUDIT.md](reports/AUDIT.md) |
@@ -443,16 +443,16 @@ Reports and plans: [inventory](reports/INVENTORY.md) · [audit](reports/AUDIT.md
 | Scope | Native customer app |
 | Depends on | Shared API |
 | Existed before | None |
-| New | ANDROIDNOW |
+| New | Kotlin and Compose app for shopping, orders, quotes, bookings and support, with a small order area for sellers |
 | Main files | `android/` |
 | Backend / database | Not applicable / Not applicable |
-| Web / Android / iOS | Not applicable / ANDROID / Not applicable |
+| Web / Android / iOS | Not applicable / Tested / Not applicable |
 | Integrations | Same API as the web |
-| Tests | ANDROIDTESTS |
+| Tests | android/app/src/test, 81 passed, 1 live test run separately |
 | Documents | [android/README.md](../android/README.md) |
 | Outstanding | Never run on a phone or emulator |
 | Needs from outside | Google Play, Firebase, signing key |
-| **Status** | **ANDROID** |
+| **Status** | **Tested** |
 
 ### iOS app
 

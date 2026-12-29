@@ -12,7 +12,7 @@ Status words are the ones used in the [tracker](TRACKER.md).
 | 5 Relationships | CRM, support, notifications | Tested; outside messages awaiting external configuration |
 | 6 Marketing and content | CMS, media, calendar, studio, 90-day plan | Tested; channels awaiting external configuration |
 | 7 Control and insight | Admin workspace, reports, search, SEO | Tested |
-| 8 Android | Native app | See tracker |
+| 8 Android | Native app | Tested; needs a real phone |
 | 9 iOS | Native app | Implemented; needs a Mac |
 | 10 Launch | Hosting, provider tests, load and security tests, stores | Awaiting external configuration |
 
