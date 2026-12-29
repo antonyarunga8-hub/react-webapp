@@ -1,0 +1,9 @@
+// Settings shared by every configuration. No secrets and no team id belong in this folder.
+//
+// "//" starts a comment in xcconfig files, so URLs are written as https:/$()/host.
+
+APSE_BUNDLE_ID = com.apseshopping.app
+APSE_LINK_HOST = apseshopping-react.vercel.app
+
+MARKETING_VERSION = 1.0.0
+CURRENT_PROJECT_VERSION = 1

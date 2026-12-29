@@ -1,0 +1,20 @@
+{
+ "user": {
+  "id": "9c07935d-bf90-4780-8cea-2e19f75ebca7",
+  "email": "buyer@fixtures.test",
+  "name": "Fixture Buyer",
+  "phone": "9000000000",
+  "email_verified": true,
+  "mfa_enabled": false,
+  "mfa_passed": false,
+  "roles": [
+   "customer"
+  ],
+  "permissions": [],
+  "vendors": [],
+  "wholesale": true,
+  "business_status": "verified",
+  "is_staff": false,
+  "mfa_required": false
+ }
+}

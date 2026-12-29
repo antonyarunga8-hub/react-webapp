@@ -1,0 +1,64 @@
+{
+ "channel": "retail",
+ "currency": "INR",
+ "tax_label": "GST",
+ "tax_rate_configured": false,
+ "problems": [
+  {
+   "variant_id": "bb96993b-830a-48a9-a240-5b9ff4abee03",
+   "code": "insufficient_stock",
+   "available": 38,
+   "message": "Only 38 of Bluetooth Earphones — Active Noise Cancelling Pro left."
+  },
+  {
+   "variant_id": "fcf2f207-e390-408b-bb17-09c46002c051",
+   "code": "unavailable",
+   "message": "An item is no longer available."
+  }
+ ],
+ "groups": [
+  {
+   "vendor_id": "7a69e35b-db7c-4735-8286-3b68847f68ac",
+   "vendor_name": "ApseShopping",
+   "vendor_city": "Hubli",
+   "commission_bps": 1000,
+   "lines": [
+    {
+     "variant_id": "bb96993b-830a-48a9-a240-5b9ff4abee03",
+     "product_id": "12b1b669-40ba-41a7-8f2b-61a6333a5ac3",
+     "vendor_id": "7a69e35b-db7c-4735-8286-3b68847f68ac",
+     "vendor_name": "ApseShopping",
+     "vendor_city": "Hubli",
+     "commission_bps": 1000,
+     "name": "Bluetooth Earphones — Active Noise Cancelling Pro",
+     "variant": "Standard",
+     "sku": "DEMO-EAR-002",
+     "options": {},
+     "slug": "bluetooth-earphones-active-noise-cancelling-pro",
+     "emoji": "🎧",
+     "image_url": null,
+     "available": 38,
+     "qty": 1000,
+     "unit_minor": 249900,
+     "line_minor": 249900000,
+     "weight_g": 300000,
+     "tax_bps": 0,
+     "discount_minor": 0,
+     "tax_minor": 0
+    }
+   ],
+   "subtotal_minor": 249900000,
+   "discount_minor": 0,
+   "tax_minor": 0,
+   "weight_g": 300000,
+   "shipping_minor": 1200000,
+   "total_minor": 251100000
+  }
+ ],
+ "promotion": null,
+ "subtotal_minor": 249900000,
+ "discount_minor": 0,
+ "shipping_minor": 1200000,
+ "tax_minor": 0,
+ "total_minor": 251100000
+}

@@ -1,0 +1,7 @@
+#include "Shared.xcconfig"
+
+// APSE_API_URL has no default on purpose. Pass it to xcodebuild or set it in Local.xcconfig.
+// A release build without it stops in the "Check configuration" build phase.
+APSE_WEB_URL = https:/$()/$(APSE_LINK_HOST)
+
+#include? "Local.xcconfig"

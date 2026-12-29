@@ -1,0 +1,85 @@
+{
+ "items": [
+  {
+   "id": "fd1208bf-aa39-4cc0-b150-cfc6f4e7bd7f",
+   "parent_id": null,
+   "slug": "agriculture",
+   "name": "Agriculture",
+   "icon": null,
+   "description": "",
+   "products": 2
+  },
+  {
+   "id": "08887294-c01a-458d-a206-f0562da3e41b",
+   "parent_id": null,
+   "slug": "cameras",
+   "name": "Cameras",
+   "icon": null,
+   "description": "",
+   "products": 2
+  },
+  {
+   "id": "86998e14-1d58-4f27-925d-9a2ce5e7fa18",
+   "parent_id": null,
+   "slug": "cleaning-products",
+   "name": "Cleaning Products",
+   "icon": null,
+   "description": "",
+   "products": 1
+  },
+  {
+   "id": "8e87ef0b-1720-4146-8e5a-73100c3068eb",
+   "parent_id": null,
+   "slug": "electronics",
+   "name": "Electronics",
+   "icon": null,
+   "description": "",
+   "products": 7
+  },
+  {
+   "id": "e39e59f4-8c64-4f8e-b3fe-ef10c8b3a092",
+   "parent_id": null,
+   "slug": "fashion",
+   "name": "Fashion",
+   "icon": null,
+   "description": "",
+   "products": 4
+  },
+  {
+   "id": "c07e769e-0c6c-459c-8b9c-9e8f90ebb597",
+   "parent_id": null,
+   "slug": "home-appliances",
+   "name": "Home Appliances",
+   "icon": null,
+   "description": "",
+   "products": 3
+  },
+  {
+   "id": "74a398d9-5f32-463f-9630-e5d7439001b7",
+   "parent_id": null,
+   "slug": "kitchen",
+   "name": "Kitchen",
+   "icon": null,
+   "description": "",
+   "products": 3
+  },
+  {
+   "id": "abcaf657-08ff-43d5-94f0-2cdc3035b56a",
+   "parent_id": null,
+   "slug": "medical",
+   "name": "Medical",
+   "icon": null,
+   "description": "",
+   "products": 2
+  },
+  {
+   "id": "b714bf6f-357a-49e3-aa62-2b6cca135e26",
+   "parent_id": null,
+   "slug": "stationery",
+   "name": "Stationery",
+   "icon": null,
+   "description": "",
+   "products": 2
+  }
+ ]
+}

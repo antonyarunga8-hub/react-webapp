@@ -1,0 +1,11 @@
+{
+ "id": "1567d00e-3cd5-43df-a9ea-23feeda6fdd4",
+ "order_id": "dedf5747-0c6d-473f-b5a5-a2de9e640923",
+ "invoice_id": null,
+ "provider": "sandbox",
+ "status": "pending",
+ "amount_minor": 254800,
+ "currency": "INR",
+ "redirect_url": "http://localhost:4000/payment/sandbox/1567d00e-3cd5-43df-a9ea-23feeda6fdd4",
+ "failure_reason": null
+}
