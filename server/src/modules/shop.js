@@ -26,7 +26,7 @@ route('get', '/wishlist', { auth: 'user', summary: 'Saved product ids' }, async 
 route('put', '/wishlist/:productId', { auth: 'user', summary: 'Save a product' }, async ({ d, user, params }) => { await d.query('insert into wishlist_items(user_id,product_id) values ($1,$2) on conflict do nothing', [user.id, params.productId]); });
 route('delete', '/wishlist/:productId', { auth: 'user', summary: 'Remove a saved product' }, async ({ d, user, params }) => { await d.query('delete from wishlist_items where user_id=$1 and product_id=$2', [user.id, params.productId]); });
 
-const checkoutBody = z.object({ address: addressSchema, payment_method: z.string().max(20), channel, promo: z.string().max(40).optional(), phone: z.string().max(20).optional(), client: z.enum(['web', 'android', 'ios']).default('web'), utm: z.record(z.string().max(100)).optional(), po_reference: z.string().max(60).optional() }).strict();
+const checkoutBody = z.object({ address: addressSchema, payment_method: z.string().max(20), channel, promo: z.string().max(40).optional(), phone: z.string().max(20).optional(), client: z.enum(['web', 'android', 'ios']).default('web'), utm: z.record(z.string().max(30), z.string().max(100)).optional(), po_reference: z.string().max(60).optional() }).strict();
 route('post', '/checkout', { auth: 'user', tx: false, body: checkoutBody, summary: 'Place an order from your cart. Send an Idempotency-Key header so a retry cannot order twice.' }, async ctx => {
   const { user, body, req } = ctx, market = await getSetting('market'), key = req.get('idempotency-key')?.slice(0, 100);
   if (!key) throw bad('Send an Idempotency-Key header.', 'idempotency_key_required');

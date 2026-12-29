@@ -33,7 +33,7 @@ route('get', '/config', { auth: 'public', summary: 'Public market, tax, shipping
   return { ...s, payment_methods: await paymentMethods(s.checkout) };
 });
 route('get', '/admin/settings', { auth: 'settings.manage', summary: 'All platform settings' }, async () => getSettings(Object.keys(SETTINGS)));
-route('patch', '/admin/settings/:key', { auth: 'settings.manage', body: z.object({ value: z.record(z.any()) }), summary: 'Change one settings group' }, async ctx => {
+route('patch', '/admin/settings/:key', { auth: 'settings.manage', body: z.object({ value: z.record(z.string(), z.any()) }), summary: 'Change one settings group' }, async ctx => {
   const { d, params, body, user } = ctx, def = SETTINGS[params.key];
   if (!def) throw (await import('../core/errors.js')).notFound('Setting');
   const before = await getSetting(params.key, d);

@@ -85,9 +85,20 @@ export function route(method, path, opts, handler) {
     if (!res.headersSent) out === undefined ? res.status(204).end() : res.json(out);
   });
 }
+/** Validation messages people can act on. Anything with its own wording in the schema keeps it. */
+const plain = i => {
+  if (i.code === 'invalid_type') return /undefined|null/.test(i.message) ? 'Fill this in.' : 'This isn’t the right kind of value.';
+  if (i.code === 'invalid_value') return 'Choose one of the options.';
+  if (i.code === 'unrecognized_keys') return `Unknown field: ${i.keys.join(', ')}.`;
+  if (i.code === 'too_small') return i.origin === 'string' ? i.minimum <= 1 ? 'Fill this in.' : `Use at least ${i.minimum} characters.` : i.origin === 'array' ? `Add at least ${i.minimum}.` : `Must be ${i.minimum} or more.`;
+  if (i.code === 'too_big') return i.origin === 'string' ? `Use ${i.maximum} characters or fewer.` : i.origin === 'array' ? `No more than ${i.maximum}.` : `Must be ${i.maximum} or less.`;
+  if (i.code === 'invalid_format') return { email: 'Enter a valid email address.', url: 'Enter a full web address.', date: 'Enter a date.', datetime: 'Enter a date and time.' }[i.format] || 'Check the format.';
+  return i.message;
+};
+const reason = i => (/^(Invalid|Too|Unrecognized|Expected)/.test(i.message) ? plain(i) : i.message);
 export const parse = (schema, value) => {
   const r = (schema instanceof z.ZodType ? schema : z.object(schema).strict()).safeParse(value ?? {});
-  if (!r.success) throw bad(r.error.issues.map(i => `${i.path.join('.') || 'request'}: ${i.message}`).join('; '), 'validation_failed', { fields: Object.fromEntries(r.error.issues.map(i => [i.path.join('.'), i.message])) });
+  if (!r.success) throw bad(r.error.issues.map(i => `${i.path.join('.') || 'request'}: ${reason(i)}`).join('; '), 'validation_failed', { fields: Object.fromEntries(r.error.issues.map(i => [i.path.join('.'), reason(i)])) });
   return r.data;
 };
 
