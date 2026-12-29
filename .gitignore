@@ -29,3 +29,7 @@ download-images.js
 
 # Archive folder (dev cleanup, not for deployment)
 _archive/
+
+# Database dumps and generated keys
+backups/
+*.dump

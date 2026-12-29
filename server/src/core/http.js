@@ -44,15 +44,23 @@ function checkCsrf(req) {
   if (origin && !config.webOrigins.includes(origin) && origin !== `${req.protocol}://${req.get('host')}`) throw forbidden('Request blocked: untrusted origin.', 'csrf');
 }
 
+export function requireStaff(user) {
+  if (!user) throw unauthorized();
+  if (!user.isStaff) throw forbidden();
+  requireMfa(user);
+}
 export function requirePermission(user, perm) {
   if (!user) throw unauthorized();
   if (!can(user, perm)) throw forbidden();
+  requireMfa(user);
+}
+function requireMfa(user) {
   if (config.requireStaffMfa && user.isStaff && !user.mfa_passed) throw forbidden('Staff accounts must sign in with two-step verification.', 'mfa_required');
 }
 
 /**
  * Registers a route. Every route states who may call it:
- *   auth: 'public' | 'user' | 'vendor' | permission string
+ *   auth: 'public' | 'user' | 'vendor' | 'staff' | permission string
  * Non-GET handlers run in one database transaction unless tx:false.
  */
 export function route(method, path, opts, handler) {
@@ -67,6 +75,7 @@ export function route(method, path, opts, handler) {
     if (auth !== 'public') {
       if (!user) throw unauthorized();
       if (auth === 'vendor') { if (!user.vendors.length) throw forbidden('This area is for vendor accounts.'); }
+      else if (auth === 'staff') requireStaff(user);
       else if (auth !== 'user') requirePermission(user, auth);
     }
     const ctx = { req, res, user, ip: req.ip, params: req.params, log };

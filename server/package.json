@@ -14,7 +14,9 @@
     "catalogue:import": "node scripts/import-catalogue.js",
     "marketing:import": "node scripts/import-calendar.js",
     "docs:api": "node scripts/api-docs.js",
-    "test": "node --test --test-concurrency=4 test/*.test.js"
+    "test": "node --test --test-concurrency=4 test/*.test.js",
+    "dev:fixtures": "node scripts/dev-fixtures.js",
+    "backup": "node scripts/backup.js"
   },
   "dependencies": {
     "express": "^5.3.0",

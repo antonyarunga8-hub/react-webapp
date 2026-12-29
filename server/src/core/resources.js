@@ -69,11 +69,11 @@ const csvCell = v => { if (v == null) return ''; let s = v instanceof Date ? v.t
 export const toCsv = (cols, rows) => [cols.join(','), ...rows.map(r => cols.map(c => csvCell(r[c])).join(','))].join('\r\n');
 
 for (const aud of ['admin', 'vendor']) {
-  const auth = aud === 'vendor' ? 'vendor' : 'user', base = `/${aud}/r/:key`;
-  const staff = user => { if (aud === 'admin' && !user.isStaff) throw forbidden(); };
-  route('get', `/${aud}/meta`, { auth, summary: `Sections, fields and actions available to this ${aud === 'vendor' ? 'seller' : 'staff member'}` }, async ({ user }) => { staff(user); return { resources: describe(aud, user) }; });
+  const auth = aud === 'vendor' ? 'vendor' : 'staff', base = `/${aud}/r/:key`;
+  
+  route('get', `/${aud}/meta`, { auth, summary: `Sections, fields and actions available to this ${aud === 'vendor' ? 'seller' : 'staff member'}` }, async ({ user }) => { return { resources: describe(aud, user) }; });
   route('get', base, { auth, summary: 'List, search, filter, sort or export (format=csv)' }, async ({ d, user, params, query: q, res }) => {
-    staff(user); const r = get(params.key, aud, user), a = [], w = ['true']; const p = v => `$${a.push(v)}`;
+    const r = get(params.key, aud, user), a = [], w = ['true']; const p = v => `$${a.push(v)}`;
     if (aud === 'vendor') w.push(`t.${r.vendor.scope || 'vendor_id'} = any(${p(vids(user))})`);
     if (q.q && r.search.length) { const s = p(`%${String(q.q).slice(0, 100).replace(/[%_\\]/g, '\\$&')}%`); w.push(`(${r.search.map(c => `t.${c}::text ilike ${s}`).join(' or ')})`); }
     for (const f of [...r.filters, ...Object.keys(r.fields).filter(k => r.fields[k].type === 'ref')]) if (typeof q[f] === 'string' && q[f] !== '') w.push(`t.${f}::text=${p(q[f])}`);
@@ -88,11 +88,11 @@ for (const aud of ['admin', 'vendor']) {
     return { items, total: (await d.one(`select count(*)::int n from ${source(r)} t where ${where}`, a)).n, limit, offset };
   });
   route('get', `${base}/:id`, { auth, summary: 'One record with related sections and available actions' }, async ({ d, user, params }) => {
-    staff(user); const r = get(params.key, aud, user), row = await load(d, r, aud, user, params.id);
+    const r = get(params.key, aud, user), row = await load(d, r, aud, user, params.id);
     return { item: row, sections: r.detail ? (await r.detail(d, row, { user, aud })).filter(Boolean) : [], actions: actionsFor(r, aud, user).filter(([, x]) => matches(x.when, row)).map(([k]) => k) };
   });
   route('post', base, { auth, summary: 'Create' }, async ctx => {
-    const { d, user, params, req } = ctx; staff(user); const r = get(params.key, aud, user, 'create');
+    const { d, user, params, req } = ctx; const r = get(params.key, aud, user, 'create');
     let input = parse(inputSchema(r.fields, names(r, aud, 'create')), req.body); await checkRefs(d, r, aud, user, input);
     if (aud === 'vendor' && r.vendor.stamp) { const id = req.query.vendor_id || vids(user)[0]; if (!vids(user).includes(id)) throw forbidden(); input[r.vendor.stamp] = id; }
     if (r.beforeCreate) input = await r.beforeCreate(d, input, { ...ctx, aud }) ?? input;
@@ -101,7 +101,7 @@ for (const aud of ['admin', 'vendor']) {
     await audit(d, ctx, `${r.key}.created`, r.key, row[r.idCol]); return { id: row[r.idCol] };
   });
   route('patch', `${base}/:id`, { auth, summary: 'Update' }, async ctx => {
-    const { d, user, params, req } = ctx; staff(user); const r = get(params.key, aud, user, 'update'), before = await load(d, r, aud, user, params.id);
+    const { d, user, params, req } = ctx; const r = get(params.key, aud, user, 'update'), before = await load(d, r, aud, user, params.id);
     let input = parse(inputSchema(r.fields, names(r, aud, 'update'), true), req.body); await checkRefs(d, r, aud, user, input);
     if (r.beforeUpdate) input = await r.beforeUpdate(d, input, before, { ...ctx, aud }) ?? input;
     if (!Object.keys(input).length) throw bad('Nothing to change.');
@@ -110,7 +110,7 @@ for (const aud of ['admin', 'vendor']) {
     await audit(d, ctx, `${r.key}.updated`, r.key, params.id, { changes: Object.fromEntries(Object.keys(input).map(k => [k, [before[k] ?? null, input[k]]])) }); return { id: params.id };
   });
   route('post', `${base}/:id/actions/:action`, { auth, summary: 'Run a workflow action' }, async ctx => {
-    const { d, user, params, req } = ctx; staff(user); const r = get(params.key, aud, user), a = Object.hasOwn(r.actions, params.action) && r.actions[params.action];
+    const { d, user, params, req } = ctx; const r = get(params.key, aud, user), a = Object.hasOwn(r.actions, params.action) && r.actions[params.action];
     if (!a || (aud === 'vendor' && !r.vendor.actions?.includes(params.action))) throw notFound('Action');
     if (aud === 'admin') requirePermission(user, a.permission || r.write);
     const row = await load(d, r, aud, user, params.id);

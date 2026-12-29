@@ -116,7 +116,7 @@ R({ key: 'staff_lookup', label: 'Staff', group: null, table: 'users', read: '__n
 const LOOKUP = { categories: 'name', brands: 'name', vendors: 'name', products: 'name', variants: 'label', warehouses: 'name', suppliers: 'name', sourcing_requests: 'title', purchase_orders: 'number', contacts: 'name', campaigns: 'name', segments: 'name', services: 'title', staff_lookup: 'name' };
 route('get', '/lookup/:key', { auth: 'user', query: { q: z.string().max(100).default(''), id: z.string().max(80).optional(), as: z.enum(['admin', 'vendor']).default('admin') }, summary: 'Search records for a form picker' }, async ({ d, user, params, query }) => {
   const { resources } = await import('../core/resources.js'), r = Object.hasOwn(LOOKUP, params.key) && resources.get(params.key), col = LOOKUP[params.key];
-  const vendorOk = r && (['categories', 'brands'].includes(params.key) || r.vendor); if (!r || (query.as === 'vendor' ? !user.vendors.length || !vendorOk : !user.isStaff)) throw (await import('../core/errors.js')).forbidden();
+  const vendorOk = r && (['categories', 'brands'].includes(params.key) || r.vendor); if (!r || (query.as === 'vendor' ? !user.vendors.length || !vendorOk : !user.isStaff)) throw (await import('../core/errors.js')).forbidden(); if (query.as === 'admin') (await import('../core/http.js')).requireStaff(user);
   const scoped = query.as === 'vendor' && r.vendor, a = [`%${query.q.replace(/[%_\\]/g, '\\$&')}%`, query.id ?? null]; if (scoped) a.push(user.vendors.map(v => v.id));
   return { items: await d.many(`select t.id, t.${col} label from ${r.view ? `(${r.view})` : r.table} t where t.${col} ilike $1 and ($2::text is null or t.id::text=$2) ${scoped ? `and t.${r.vendor.scope || 'vendor_id'} = any($3)` : ''} order by 2 limit 20`, a) };
 });

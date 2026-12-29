@@ -15,17 +15,17 @@ Web clients authenticate with the `apse_session` httpOnly cookie and must send `
 | GET | `/admin/settings` | `settings.manage` | All platform settings |  |
 | PATCH | `/admin/settings/:key` | `settings.manage` | Change one settings group | `body { value: record }` |
 | POST | `/admin/messages/:id/retry` | `system.read` | Requeue a failed or unconfigured message |  |
-| GET | `/admin/meta` | Signed in | Sections, fields and actions available to this staff member |  |
-| GET | `/admin/r/:key` | Signed in | List, search, filter, sort or export (format=csv) |  |
-| GET | `/admin/r/:key/:id` | Signed in | One record with related sections and available actions |  |
-| POST | `/admin/r/:key` | Signed in | Create |  |
-| PATCH | `/admin/r/:key/:id` | Signed in | Update |  |
-| POST | `/admin/r/:key/:id/actions/:action` | Signed in | Run a workflow action |  |
+| GET | `/admin/meta` | Staff | Sections, fields and actions available to this staff member |  |
+| GET | `/admin/r/:key` | Staff | List, search, filter, sort or export (format=csv) |  |
+| GET | `/admin/r/:key/:id` | Staff | One record with related sections and available actions |  |
+| POST | `/admin/r/:key` | Staff | Create |  |
+| PATCH | `/admin/r/:key/:id` | Staff | Update |  |
+| POST | `/admin/r/:key/:id/actions/:action` | Staff | Run a workflow action |  |
 | GET | `/admin/content/:id/preview` | `content.read` | Draft preview |  |
 | GET | `/admin/integrations` | `system.read` | What is configured, and what each integration still needs |  |
-| GET | `/admin/analytics` | Signed in | Report areas this person may open |  |
-| GET | `/admin/analytics/:area` | Signed in | Metrics with definitions and data status; table=<key> downloads CSV | `query { from?: date, to?: date, table?: string }` |
-| GET | `/admin/queue` | Signed in | Work waiting for this staff member |  |
+| GET | `/admin/analytics` | Staff | Report areas this person may open |  |
+| GET | `/admin/analytics/:area` | Staff | Metrics with definitions and data status; table=<key> downloads CSV | `query { from?: date, to?: date, table?: string }` |
+| GET | `/admin/queue` | Staff | Work waiting for this staff member |  |
 | GET | `/admin/system` | `system.read` | Health of the database, queue, messaging and backups |  |
 
 ## auth

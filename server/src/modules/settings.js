@@ -18,7 +18,7 @@ export const SETTINGS = {
   contact: { schema: z.object({ email: z.string().email(), phone: z.string(), address: z.string() }), value: { email: 'contact@apseshopping.com', phone: '8073667950', address: 'Hubli, Karnataka, India' }, public: true },
 };
 export async function getSetting(key, d = db) { const r = await d.one('select value from platform_settings where key=$1', [key]); return { ...SETTINGS[key].value, ...(r?.value || {}) }; }
-export async function getSettings(keys, d = db) { return Object.fromEntries(await Promise.all(keys.map(async k => [k, await getSetting(k, d)]))); }
+export async function getSettings(keys, d = db) { const out = {}; for (const k of keys) out[k] = await getSetting(k, d); return out; }
 
 /** Two-person rule. A one-person business can switch it off in Settings; every use of that is audited. */
 export async function assertNotSelf(d, ctx, requesterId, entity, id) {

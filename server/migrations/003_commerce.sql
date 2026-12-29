@@ -70,7 +70,7 @@ create table payments (
   provider text not null, provider_ref text, amount_minor bigint not null check (amount_minor > 0), currency char(3) not null,
   status text not null default 'initiated' check (status in ('initiated','pending','succeeded','failed','cancelled')),
   refunded_minor bigint not null default 0 check (refunded_minor >= 0 and refunded_minor <= amount_minor),
-  failure_reason text, redirect_url text, recorded_by uuid references users, reconciled_at timestamptz, created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
+  failure_reason text, redirect_url text, recorded_by uuid references users, succeeded_at timestamptz, reconciled_at timestamptz, created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
   unique (provider, provider_ref), check ((order_id is null) <> (invoice_id is null))
 );
 create index on payments (order_id); create index on payments (status);

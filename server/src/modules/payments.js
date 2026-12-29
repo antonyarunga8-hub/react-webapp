@@ -38,6 +38,7 @@ export async function settle(d, ctx, paymentId, result) {
   if (p.status === 'succeeded') return p;
   if (result.status === 'pending') return p;
   if (result.status !== 'succeeded') {
+    if (p.status !== 'pending') return p;
     const f = await d.update('payments', p.id, { status: 'failed', failure_reason: result.reason || 'Declined or cancelled', updated_at: new Date() });
     if (order) { await d.update('orders', order.id, { payment_status: 'failed' }); await emit(d, 'payment.failed', { payment_id: p.id, order_id: order.id, user_id: p.user_id, number: order.number }); }
     return f;
@@ -48,7 +49,7 @@ export async function settle(d, ctx, paymentId, result) {
   }
   const dup = await d.one(`select 1 from payments where ${p.order_id ? 'order_id' : 'invoice_id'}=$1 and status='succeeded'`, [p.order_id || p.invoice_id]);
   if (dup) { await audit(d, ctx, 'payment.duplicate', 'payment', p.id, {}); return d.update('payments', p.id, { status: 'failed', failure_reason: 'Duplicate payment received. Refund it at the provider.', updated_at: new Date() }); }
-  const done = await d.update('payments', p.id, { status: 'succeeded', failure_reason: null, updated_at: new Date(), recorded_by: result.recordedBy });
+  const done = await d.update('payments', p.id, { status: 'succeeded', failure_reason: null, succeeded_at: new Date(), updated_at: new Date(), recorded_by: result.recordedBy });
   const lines = [{ account: `cash:${p.provider}`, debit: p.amount_minor }];
   if (order) {
     const vos = await d.many('select * from vendor_orders where order_id=$1', [order.id]);
@@ -69,8 +70,9 @@ export async function settle(d, ctx, paymentId, result) {
   return done;
 }
 
-export async function refreshPayment(ctx, p) {
-  if (p.status !== 'pending' || !providers[p.provider]) return p;
+/** `late` also re-checks attempts we had given up on: the customer may have paid after the hold ended, and that money must be refunded. */
+export async function refreshPayment(ctx, p, { late = false } = {}) {
+  if (!(p.status === 'pending' || (late && p.provider_ref && ['cancelled', 'failed'].includes(p.status))) || !providers[p.provider]) return p;
   const r = await providers[p.provider].verify(p);
   return r.status === 'pending' ? p : tx(d => settle(d, ctx, p.id, r));
 }
@@ -102,7 +104,7 @@ route('post', '/webhooks/:provider', { auth: 'public', raw: true, tx: false, sum
   await db.query('insert into payment_events(provider,event_id,type,payload) values ($1,$2,$3,$4) on conflict do nothing', [params.provider, ev.eventId, ev.type, JSON.stringify(ev.payload)]);
   const pay = ev.ref && await db.one('select * from payments where provider=$1 and provider_ref=$2', [params.provider, ev.ref]);
   let result = 'ignored';
-  if (pay) result = (await refreshPayment({ ip: req.ip }, pay)).status; // ask the provider; the event body alone is not proof
+  if (pay) result = (await refreshPayment({ ip: req.ip }, pay, { late: true })).status; // ask the provider; the event body alone is not proof
   await db.query('update payment_events set result=$3 where provider=$1 and event_id=$2', [params.provider, ev.eventId, result]);
   return { received: true };
 });
@@ -164,5 +166,5 @@ onJob('expire_order_hold', async ({ orderId }) => {
   for (const p of await db.many(`select * from payments where order_id=$1 and status='pending'`, [orderId])) await refreshPayment(null, p).catch(() => {}); // last check before letting stock go
   await tx(async d => { const now = await d.one('select status from orders where id=$1 for update', [orderId]); if (now.status === 'pending_payment') await cancelOrder(d, null, orderId, 'Payment was not completed in time'); });
 });
-onJob('poll_payments', async () => { for (const p of await db.many(`select * from payments where status='pending' and provider = any($1) and created_at between now()-interval '3 days' and now()-interval '3 minutes' limit 50`, [Object.keys(providers)])) await refreshPayment(null, p).catch(() => {}); });
+onJob('poll_payments', async () => { for (const p of await db.many(`select * from payments where (status='pending' or (status='cancelled' and provider_ref is not null and created_at > now()-interval '1 day')) and provider = any($1) and created_at between now()-interval '3 days' and now()-interval '3 minutes' order by updated_at limit 50`, [Object.keys(providers)])) await refreshPayment(null, p, { late: true }).catch(() => {}); });
 every(5, 'poll_payments');

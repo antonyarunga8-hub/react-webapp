@@ -9,7 +9,7 @@ const m = (key, label, value, unit, definition, x = {}) => ({ key, label, value,
 const pct = (a, b) => b ? Math.round(a * 1000 / b) / 10 : null;
 const table = (key, title, columns, rows, units = {}) => ({ key, title, columns, rows, units });
 const NO_VISITS = 'No visits were recorded in this period. Only visitors who allow analytics are counted.';
-const REV = `p.status='succeeded' and p.updated_at >= $1 and p.updated_at < $2::date + 1`;
+const REV = `p.status='succeeded' and p.succeeded_at >= $1 and p.succeeded_at < $2::date + 1`;
 
 const areas = {
   executive: { perm: 'analytics.executive', async run(d, f, t, prev) {
@@ -19,7 +19,7 @@ const areas = {
     const ret = await d.one(`with prior as (select distinct user_id from orders where created_at >= $1 and created_at < $2::date+1 and status not in ('cancelled','pending_payment')) select count(*)::int base, count(*) filter (where exists (select 1 from orders o where o.user_id=prior.user_id and o.created_at >= $3 and o.created_at < $4::date+1 and o.status not in ('cancelled','pending_payment')))::int kept from prior`, [...prev, f, t]);
     const v = await d.one(`select count(distinct visitor)::int visitors, count(distinct visitor) filter (where name='purchase')::int bought from analytics_events where at >= $1 and at < $2::date+1 and visitor is not null`, [f, t]);
     return { metrics: [m('net_revenue', 'Net receipts', a.received - a.refunded, 'money', 'Payments confirmed in the period, less refunds completed in the period. Includes money owed to sellers.', { previous: b.received - b.refunded, change: pct(a.received - a.refunded - b.received + b.refunded, b.received - b.refunded) }), m('orders', 'Orders', a.orders, 'number', 'Orders placed in the period, excluding cancelled and unpaid ones.', { previous: b.orders, change: pct(a.orders - b.orders, b.orders) }), m('aov', 'Average order value', a.aov, 'money', 'Mean total of those orders, including shipping.', { previous: b.aov }), m('signups', 'New customer accounts', a.signups, 'number', 'Accounts created in the period.', { previous: b.signups }), m('repeat', 'Repeat purchase rate', pct(r.repeat, r.total), 'percent', 'Share of all buyers to date with more than one order.'), m('retention', 'Retention', pct(ret.kept, ret.base), 'percent', 'Share of the previous period’s buyers who bought again in this one.'), m('conversion', 'Visitor conversion', pct(v.bought, v.visitors), 'percent', 'Visitors with a purchase, out of all measured visitors.', v.visitors ? { status: 'incomplete', note: 'Counts only visitors who allowed analytics.' } : { note: NO_VISITS })],
-      series: { title: 'Receipts by day', unit: 'money', rows: await d.many(`select to_char(g,'YYYY-MM-DD') x, coalesce(sum(p.amount_minor),0)::bigint y from generate_series($1::date,$2::date,'1 day') g left join payments p on p.status='succeeded' and p.updated_at::date=g::date group by 1 order by 1`, [f, t]) }, tables: [] };
+      series: { title: 'Receipts by day', unit: 'money', rows: await d.many(`select to_char(g,'YYYY-MM-DD') x, coalesce(sum(p.amount_minor),0)::bigint y from generate_series($1::date,$2::date,'1 day') g left join payments p on p.status='succeeded' and p.succeeded_at::date=g::date group by 1 order by 1`, [f, t]) }, tables: [] };
   } },
   sales: { perm: 'analytics.sales', async run(d, f, t) {
     const S = `from order_items i join vendor_orders vo on vo.id=i.vendor_order_id join orders o on o.id=vo.order_id join products p on p.id=i.product_id left join categories c on c.id=p.category_id join vendors v on v.id=vo.vendor_id where o.created_at >= $1 and o.created_at < $2::date+1 and vo.status<>'cancelled' and o.status not in ('cancelled','pending_payment')`;
@@ -55,8 +55,8 @@ const areas = {
 const day = d => d.toISOString().slice(0, 10);
 const range = q => { const t = q.to || day(new Date()), f = q.from || day(new Date(Date.parse(t) - 29 * 864e5)), n = Math.round((Date.parse(t) - Date.parse(f)) / 864e5) + 1; return [f, t, [day(new Date(Date.parse(f) - n * 864e5)), day(new Date(Date.parse(f) - 864e5))]]; };
 const Q = { from: z.string().date().optional(), to: z.string().date().optional(), table: z.string().max(40).optional() };
-route('get', '/admin/analytics', { auth: 'user', summary: 'Report areas this person may open' }, async ({ user }) => ({ areas: Object.keys(areas).filter(k => user.permissions.has('*') || user.permissions.has(areas[k].perm)) }));
-route('get', '/admin/analytics/:area', { auth: 'user', query: Q, summary: 'Metrics with definitions and data status; table=<key> downloads CSV' }, async ({ d, user, params, query, res }) => {
+route('get', '/admin/analytics', { auth: 'staff', summary: 'Report areas this person may open' }, async ({ user }) => ({ areas: Object.keys(areas).filter(k => user.permissions.has('*') || user.permissions.has(areas[k].perm)) }));
+route('get', '/admin/analytics/:area', { auth: 'staff', query: Q, summary: 'Metrics with definitions and data status; table=<key> downloads CSV' }, async ({ d, user, params, query, res }) => {
   const a = Object.hasOwn(areas, params.area) && areas[params.area]; if (!a) throw notFound('Report'); requirePermission(user, a.perm);
   const [f, t, prev] = range(query), out = await a.run(d, f, t, prev);
   if (query.table) { const x = out.tables.find(z => z.key === query.table); if (!x) throw notFound('Table'); res.set({ 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="${params.area}-${x.key}-${f}-${t}.csv"` }); res.end(toCsv(x.columns, x.rows)); return; }
@@ -68,7 +68,7 @@ route('get', '/vendor/analytics', { auth: 'vendor', query: Q, summary: 'Your own
   return { from: f, to: t, currency: (await getSetting('market', d)).currency, metrics: [m('sales', 'Sales', x.sales, 'money', 'Item value after discounts for orders placed in the period.'), m('orders', 'Orders', x.orders, 'number', 'Orders containing your items.'), m('to_ship', 'To ship', x.to_ship, 'number', 'Confirmed or packed, not yet shipped.'), m('balance', 'Balance owed to you', bal, 'money', 'Received for your orders, less commission, refunds and payouts.')], tables: [table('products', 'Your products', ['name', 'units', 'sales_minor'], await d.many(`select i.name, sum(i.qty)::int units, sum(i.line_minor-i.discount_minor)::bigint sales_minor from order_items i join vendor_orders vo on vo.id=i.vendor_order_id where vo.vendor_id = any($3) and vo.status not in ('cancelled','pending') and vo.created_at >= $1 and vo.created_at < $2::date+1 group by 1 order by 3 desc limit 50`, [f, t, ids]), { sales_minor: 'money' })] };
 });
 /** What needs attention now, limited to areas the person can act on. */
-route('get', '/admin/queue', { auth: 'user', summary: 'Work waiting for this staff member' }, async ({ d, user }) => {
+route('get', '/admin/queue', { auth: 'staff', summary: 'Work waiting for this staff member' }, async ({ d, user }) => {
   const can = p => user.permissions.has('*') || user.permissions.has(p), out = [];
   const add = async (perm, label, key, filter, sql) => { if (can(perm)) { const { n } = await d.one(sql); if (n) out.push({ label, resource: key, filter, count: n }); } };
   await add('orders.manage', 'Seller orders to pack or ship', 'fulfilment', 'status=confirmed', `select count(*)::int n from vendor_orders where status in ('confirmed','packed')`);

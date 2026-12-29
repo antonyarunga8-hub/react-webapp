@@ -42,23 +42,26 @@ route('post', '/auth/register', { auth: 'public', limiter: formLimit, body: { na
   return { user: { id: u.id, name: u.name, email: u.email }, ...(token && { token }) };
 });
 
+/** Wrong passwords and wrong codes count together, so neither can be guessed at leisure. */
+async function countFailure(ctx, id) {
+  const r = await db.one(`update users set failed_logins=failed_logins+1, locked_until=case when failed_logins+1 >= 8 then now()+interval '15 minutes' end where id=$1 returning failed_logins, locked_until`, [id]);
+  if (r.locked_until) { await audit(db, { ip: ctx.ip }, 'security.account_locked', 'user', id, { attempts: r.failed_logins }); await db.query('update users set failed_logins=0 where id=$1', [id]); }
+}
+
 route('post', '/auth/login', { auth: 'public', limiter: loginLimit, tx: false, body: { email, password: z.string().max(200), otp: z.string().regex(/^\d{6}$/).optional(), client }, summary: 'Sign in. Web gets an httpOnly cookie; native apps get a bearer token.' }, async ctx => {
   const { body, req, res } = ctx, fail = unauthorized('That email and password do not match.', 'bad_credentials');
   const u = await db.one('select * from users where email=$1', [body.email]);
   const locked = u?.locked_until && u.locked_until > new Date();
   const good = await verifyPassword(body.password, u?.password_hash || DUMMY_HASH);
   if (!u || u.status !== 'active' || locked || !good) {
-    if (u && !locked && !good) {
-      const r = await db.one(`update users set failed_logins=failed_logins+1, locked_until=case when failed_logins+1 >= 8 then now()+interval '15 minutes' end where id=$1 returning failed_logins, locked_until`, [u.id]);
-      if (r.locked_until) { await audit(db, { ip: ctx.ip }, 'security.account_locked', 'user', u.id, { attempts: r.failed_logins }); await db.query('update users set failed_logins=0 where id=$1', [u.id]); }
-    }
+    if (u && !locked && !good) await countFailure(ctx, u.id);
     throw locked ? new AppError(429, 'account_locked', 'Too many failed attempts. Try again in 15 minutes or reset your password.') : fail;
   }
   if (u.mfa_enabled) {
     if (!body.otp) throw new AppError(401, 'otp_required', 'Enter the 6-digit code from your authenticator app.');
     const step = checkTotp(decrypt(u.mfa_secret), body.otp);
     const fresh = step != null && await db.one('update users set mfa_last_step=$2 where id=$1 and (mfa_last_step is null or mfa_last_step<$2) returning id', [u.id, step]);
-    if (!fresh) { await db.query('update users set failed_logins=failed_logins+1 where id=$1', [u.id]); throw unauthorized('That code is not valid. Wait for a new one and try again.', 'bad_otp'); }
+    if (!fresh) { await countFailure(ctx, u.id); throw unauthorized('That code is not valid. Wait for a new one and try again.', 'bad_otp'); }
   }
   return tx(async d => {
     await d.query('update users set failed_logins=0, locked_until=null, last_login_at=now() where id=$1', [u.id]);
