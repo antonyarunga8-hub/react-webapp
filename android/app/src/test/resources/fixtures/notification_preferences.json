@@ -1,0 +1,20 @@
+{
+ "transactional": {
+  "email": true,
+  "sms": false,
+  "whatsapp": false,
+  "push": true
+ },
+ "marketing": {
+  "email": false,
+  "sms": false,
+  "whatsapp": false,
+  "push": false
+ },
+ "available": {
+  "email": false,
+  "sms": false,
+  "whatsapp": false,
+  "push": false
+ }
+}

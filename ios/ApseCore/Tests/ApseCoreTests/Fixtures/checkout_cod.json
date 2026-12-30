@@ -1,0 +1,93 @@
+{
+ "order": {
+  "id": "fa027807-e335-452f-a5c6-678e56ae1bf3",
+  "number": "ORD-2612-000003",
+  "channel": "retail",
+  "currency": "INR",
+  "status": "confirmed",
+  "payment_method": "cod",
+  "payment_status": "unpaid",
+  "customer": {
+   "name": "Fixture Buyer",
+   "email": "buyer@fixtures.test",
+   "phone": "9000000000"
+  },
+  "address": {
+   "city": "Hubli",
+   "name": "Fixture Buyer",
+   "line1": "1 Test Street",
+   "phone": "9000000000",
+   "region": "Karnataka",
+   "country": "IN",
+   "postal_code": "580020"
+  },
+  "subtotal_minor": 1999700,
+  "discount_minor": 0,
+  "shipping_minor": 4900,
+  "tax_minor": 0,
+  "total_minor": 2004600,
+  "hold_expires_at": null,
+  "cancelled_reason": null,
+  "po_reference": null,
+  "created_at": "2026-12-29T16:48:49.373Z",
+  "delivered_at": null,
+  "vendor_orders": [
+   {
+    "id": "337631b5-c910-4914-9f45-0f9f5d916c62",
+    "number": "ORD-2612-000003-V01",
+    "status": "confirmed",
+    "subtotal_minor": 1999700,
+    "discount_minor": 0,
+    "shipping_minor": 4900,
+    "tax_minor": 0,
+    "total_minor": 2004600,
+    "weight_g": 800,
+    "delivered_at": null,
+    "vendor_name": "ApseShopping",
+    "vendor_city": "Hubli",
+    "vendor_slug": "apseshopping",
+    "items": [
+     {
+      "id": "152059b7-80f4-41c5-9562-34c1ffd9d6f4",
+      "qty": 2,
+      "sku": "DEMO-EAR-002",
+      "name": "Bluetooth Earphones — Active Noise Cancelling Pro",
+      "image_url": null,
+      "line_minor": 499800,
+      "product_id": "12b1b669-40ba-41a7-8f2b-61a6333a5ac3",
+      "unit_minor": 249900,
+      "returned_qty": 0,
+      "discount_minor": 0
+     },
+     {
+      "id": "b4af5189-6b8e-433a-8f61-79d26c6b478c",
+      "qty": 1,
+      "sku": "DEMO-MOB-001",
+      "name": "Android Smartphone 128GB — Dual SIM Fast Charging",
+      "image_url": null,
+      "line_minor": 1499900,
+      "product_id": "168944b5-dd08-4383-b7c6-4aec720a9bc9",
+      "unit_minor": 1499900,
+      "returned_qty": 0,
+      "discount_minor": 0
+     }
+    ],
+    "shipments": []
+   }
+  ],
+  "returns": [],
+  "refunds": [],
+  "invoices": [
+   {
+    "id": "50e8a616-bd1a-4182-8924-5a0a9b5bd70e",
+    "number": "INV-2612-000003",
+    "status": "issued",
+    "total_minor": 2004600,
+    "issued_at": "2026-12-29T16:48:49.373Z"
+   }
+  ]
+ },
+ "payment": null,
+ "payment_error": null,
+ "replay": false
+}

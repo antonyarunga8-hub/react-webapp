@@ -1,0 +1,16 @@
+{
+ "id": "6bd5dfe0-4296-41ba-9aa3-29865da43320",
+ "number": "RET-2612-000002",
+ "order_item_id": "152059b7-80f4-41c5-9562-34c1ffd9d6f4",
+ "user_id": "9c07935d-bf90-4780-8cea-2e19f75ebca7",
+ "qty": 1,
+ "reason": "damaged",
+ "detail": "Fixture return",
+ "resolution": "refund",
+ "status": "requested",
+ "restock": null,
+ "note": null,
+ "handled_by": null,
+ "created_at": "2026-12-29T16:48:49.424Z",
+ "updated_at": "2026-12-29T16:48:49.424Z"
+}

@@ -1,0 +1,70 @@
+{
+ "id": "0b8b53d3-8b98-4a6a-9157-99b431fa3e3f",
+ "number": "RFQ-2612-000002",
+ "title": "Fixture cotton shirts",
+ "description": "Plain white shirts for testing.",
+ "category": null,
+ "trade_type": "wholesale",
+ "qty": 500,
+ "unit": "units",
+ "currency": "INR",
+ "needed_by": "2027-01-03",
+ "city": null,
+ "region": null,
+ "postal_code": null,
+ "country": null,
+ "sample_required": false,
+ "delivery": "full",
+ "quality_requirements": null,
+ "status": "quoted",
+ "created_at": "2026-12-29T16:48:49.519Z",
+ "updated_at": "2026-12-29T16:48:49.519Z",
+ "side": "buyer",
+ "accepted_quotation_id": null,
+ "target_unit_minor": 25000,
+ "contact": {
+  "name": "Fixture Buyer",
+  "phone": "9000000000"
+ },
+ "quotations": [
+  {
+   "id": "11111111-1111-4111-8111-111111111111",
+   "number": "QUO-2612-000001",
+   "rfq_id": "0b8b53d3-8b98-4a6a-9157-99b431fa3e3f",
+   "vendor_id": "7a69e35b-db7c-4735-8286-3b68847f68ac",
+   "revision": 1,
+   "unit_minor": 24000,
+   "qty": 500,
+   "shipping_minor": 150000,
+   "moq": 100,
+   "lead_time_days": 14,
+   "shipping_terms": "Delivered",
+   "notes": null,
+   "valid_until": "2099-12-31",
+   "proposed_by": "vendor",
+   "status": "submitted",
+   "created_by": null,
+   "created_at": "2026-12-29T17:00:00.000Z",
+   "vendor_name": "ApseShopping",
+   "vendor_slug": "apseshopping"
+  }
+ ],
+ "messages": [
+  {
+   "id": 1,
+   "vendor_id": "7a69e35b-db7c-4735-8286-3b68847f68ac",
+   "sender_side": "vendor",
+   "body": "We can supply these.",
+   "at": "2026-12-29T17:01:00.000Z",
+   "vendor_name": "ApseShopping"
+  }
+ ],
+ "vendors": [
+  {
+   "id": "7a69e35b-db7c-4735-8286-3b68847f68ac",
+   "name": "ApseShopping",
+   "slug": "apseshopping"
+  }
+ ],
+ "invoice": null
+}

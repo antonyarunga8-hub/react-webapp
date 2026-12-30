@@ -1,0 +1,44 @@
+{
+ "market": {
+  "currency": "INR",
+  "locale": "en-IN",
+  "country": "IN",
+  "postal_code_pattern": "^[1-9][0-9]{5}$",
+  "phone_min_digits": 10
+ },
+ "tax": {
+  "label": "GST",
+  "inclusive": true,
+  "default_bps": null
+ },
+ "shipping": {
+  "rate_per_kg_minor": 4000,
+  "minimum_minor": 4900,
+  "free_above_minor": null
+ },
+ "returns": {
+  "window_days": 7
+ },
+ "checkout": {
+  "hold_minutes": 30,
+  "cod_enabled": true,
+  "cod_max_minor": null
+ },
+ "contact": {
+  "email": "contact@apseshopping.com",
+  "phone": "8073667950",
+  "address": "Hubli, Karnataka, India"
+ },
+ "payment_methods": [
+  {
+   "key": "cod",
+   "label": "Cash on delivery",
+   "mode": "offline"
+  },
+  {
+   "key": "sandbox",
+   "label": "Sandbox payment (no money moves)",
+   "mode": "redirect"
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "user": {
+  "id": "ae438860-253d-4b51-a491-a9cc7a91b979",
+  "email": "seller@fixtures.test",
+  "name": "Fixture Seller",
+  "phone": "9000000000",
+  "email_verified": true,
+  "mfa_enabled": false,
+  "mfa_passed": false,
+  "roles": [
+   "customer"
+  ],
+  "permissions": [],
+  "vendors": [
+   {
+    "id": "7a69e35b-db7c-4735-8286-3b68847f68ac",
+    "kind": "both",
+    "name": "ApseShopping",
+    "role": "owner",
+    "slug": "apseshopping",
+    "status": "approved"
+   }
+  ],
+  "wholesale": false,
+  "business_status": null,
+  "is_staff": false,
+  "mfa_required": false
+ }
+}

@@ -1,0 +1,84 @@
+{
+ "order": {
+  "id": "f0f49f77-3a9e-4681-971e-3af4037dec40",
+  "number": "ORD-2612-000002",
+  "channel": "retail",
+  "currency": "INR",
+  "status": "pending_payment",
+  "payment_method": "sandbox",
+  "payment_status": "pending",
+  "customer": {
+   "name": "Fixture Buyer",
+   "email": "buyer@fixtures.test",
+   "phone": "9000000000"
+  },
+  "address": {
+   "city": "Hubli",
+   "name": "Fixture Buyer",
+   "line1": "1 Test Road",
+   "phone": "9000000000",
+   "country": "IN",
+   "postal_code": "580020"
+  },
+  "subtotal_minor": 249900,
+  "discount_minor": 0,
+  "shipping_minor": 4900,
+  "tax_minor": 0,
+  "total_minor": 254800,
+  "hold_expires_at": "2026-12-29T17:18:21.890Z",
+  "cancelled_reason": null,
+  "po_reference": null,
+  "created_at": "2026-12-29T16:48:21.888Z",
+  "delivered_at": null,
+  "vendor_orders": [
+   {
+    "id": "d1b04312-73b0-4ac2-9924-c5744f39cfed",
+    "number": "ORD-2612-000002-V01",
+    "status": "pending",
+    "subtotal_minor": 249900,
+    "discount_minor": 0,
+    "shipping_minor": 4900,
+    "tax_minor": 0,
+    "total_minor": 254800,
+    "weight_g": 300,
+    "delivered_at": null,
+    "vendor_name": "ApseShopping",
+    "vendor_city": "Hubli",
+    "vendor_slug": "apseshopping",
+    "items": [
+     {
+      "id": "c8ffda91-b300-41dc-8a66-23727c5dcb31",
+      "qty": 1,
+      "sku": "DEMO-EAR-002",
+      "name": "Bluetooth Earphones — Active Noise Cancelling Pro",
+      "image_url": null,
+      "line_minor": 249900,
+      "product_id": "12b1b669-40ba-41a7-8f2b-61a6333a5ac3",
+      "unit_minor": 249900,
+      "returned_qty": 0,
+      "discount_minor": 0
+     }
+    ],
+    "shipments": []
+   }
+  ],
+  "returns": [],
+  "refunds": [],
+  "invoices": [
+   {
+    "id": "8aad92dd-825f-4ebe-b529-a989bb5a01ca",
+    "number": "INV-2612-000002",
+    "status": "issued",
+    "total_minor": 254800,
+    "issued_at": "2026-12-29T16:48:21.888Z"
+   }
+  ]
+ },
+ "payment": {
+  "id": "30e55dc1-9f51-4ec9-8063-60c10edad03f",
+  "redirect_url": "http://localhost:4000/payment/sandbox/30e55dc1-9f51-4ec9-8063-60c10edad03f",
+  "status": "pending"
+ },
+ "payment_error": null,
+ "replay": false
+}

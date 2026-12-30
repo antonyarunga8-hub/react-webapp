@@ -1,0 +1,226 @@
+{
+ "id": "12b1b669-40ba-41a7-8f2b-61a6333a5ac3",
+ "legacy_id": "DEMO002",
+ "slug": "bluetooth-earphones-active-noise-cancelling-pro",
+ "name": "Bluetooth Earphones — Active Noise Cancelling Pro",
+ "emoji": "🎧",
+ "featured": true,
+ "is_demo": true,
+ "rating_avg": null,
+ "rating_count": 0,
+ "tags": [
+  "Electronics",
+  "Accessories"
+ ],
+ "published_at": "2026-12-29T16:46:54.933Z",
+ "weight_g": 300,
+ "wholesale_enabled": true,
+ "retail_enabled": true,
+ "returnable": true,
+ "category_name": "Electronics",
+ "category_slug": "electronics",
+ "brand_name": null,
+ "vendor_name": "ApseShopping",
+ "vendor_slug": "apseshopping",
+ "image_url": null,
+ "default_variant": {
+  "id": "bb96993b-830a-48a9-a240-5b9ff4abee03",
+  "sku": "DEMO-EAR-002",
+  "price_minor": 249900,
+  "compare_at_minor": null
+ },
+ "variant_count": 1,
+ "available": 40,
+ "description": "Premium over-ear Bluetooth headphones with 40dB active noise cancellation, 30hr playtime, and Hi-Res audio. Foldable design with quick-charge (10min = 3hr).",
+ "specs": [
+  [
+   "Driver",
+   "40mm dynamic"
+  ],
+  [
+   "ANC",
+   "Up to 40dB"
+  ],
+  [
+   "Battery",
+   "30 hours"
+  ],
+  [
+   "Charging",
+   "USB-C quick charge"
+  ],
+  [
+   "Connectivity",
+   "Bluetooth 5.2"
+  ],
+  [
+   "Weight",
+   "250g"
+  ]
+ ],
+ "seo_title": null,
+ "seo_description": null,
+ "status": "published",
+ "vendor_id": "7a69e35b-db7c-4735-8286-3b68847f68ac",
+ "vendor_city": "Hubli",
+ "images": [],
+ "variants": [
+  {
+   "id": "bb96993b-830a-48a9-a240-5b9ff4abee03",
+   "sku": "DEMO-EAR-002",
+   "name": "Standard",
+   "options": {},
+   "price_minor": 249900,
+   "compare_at_minor": null,
+   "available": 40
+  }
+ ],
+ "wholesale": [
+  {
+   "variant_id": "bb96993b-830a-48a9-a240-5b9ff4abee03",
+   "price_minor": 199920,
+   "moq": 10,
+   "tiers": []
+  }
+ ],
+ "reviews": [],
+ "related": [
+  {
+   "id": "168944b5-dd08-4383-b7c6-4aec720a9bc9",
+   "legacy_id": "DEMO001",
+   "slug": "android-smartphone-128gb-dual-sim-fast-charging",
+   "name": "Android Smartphone 128GB — Dual SIM Fast Charging",
+   "emoji": "📱",
+   "featured": true,
+   "is_demo": true,
+   "rating_avg": null,
+   "rating_count": 0,
+   "tags": [
+    "Electronics",
+    "Mobiles"
+   ],
+   "published_at": "2026-12-29T16:46:54.933Z",
+   "weight_g": 200,
+   "wholesale_enabled": true,
+   "retail_enabled": true,
+   "returnable": true,
+   "category_name": "Electronics",
+   "category_slug": "electronics",
+   "brand_name": null,
+   "vendor_name": "ApseShopping",
+   "vendor_slug": "apseshopping",
+   "image_url": null,
+   "default_variant": {
+    "id": "c0fab0de-e754-4a92-b1fb-7704225fef28",
+    "sku": "DEMO-MOB-001",
+    "price_minor": 1499900,
+    "compare_at_minor": null
+   },
+   "variant_count": 1,
+   "available": 40
+  },
+  {
+   "id": "f93c8a31-74bd-47f8-8b00-6a6395967ce9",
+   "legacy_id": "DEMO003",
+   "slug": "power-bank-20000mah-65w-fast-charge-pd",
+   "name": "Power Bank 20000mAh — 65W Fast Charge PD",
+   "emoji": "🔋",
+   "featured": true,
+   "is_demo": true,
+   "rating_avg": null,
+   "rating_count": 0,
+   "tags": [
+    "Electronics",
+    "Accessories"
+   ],
+   "published_at": "2026-12-29T16:46:54.933Z",
+   "weight_g": 450,
+   "wholesale_enabled": true,
+   "retail_enabled": true,
+   "returnable": true,
+   "category_name": "Electronics",
+   "category_slug": "electronics",
+   "brand_name": null,
+   "vendor_name": "ApseShopping",
+   "vendor_slug": "apseshopping",
+   "image_url": null,
+   "default_variant": {
+    "id": "6571369a-ca15-4089-9916-a8463c21e202",
+    "sku": "DEMO-PB-003",
+    "price_minor": 129900,
+    "compare_at_minor": null
+   },
+   "variant_count": 1,
+   "available": 40
+  },
+  {
+   "id": "31eb2c9e-5f8b-434f-8852-51a75128b614",
+   "legacy_id": "DEMO004",
+   "slug": "smart-watch-fitness-tracker-heart-rate-gps",
+   "name": "Smart Watch Fitness Tracker — Heart Rate & GPS",
+   "emoji": "⌚",
+   "featured": false,
+   "is_demo": true,
+   "rating_avg": null,
+   "rating_count": 0,
+   "tags": [
+    "Electronics",
+    "Accessories"
+   ],
+   "published_at": "2026-12-29T16:46:54.933Z",
+   "weight_g": 50,
+   "wholesale_enabled": true,
+   "retail_enabled": true,
+   "returnable": true,
+   "category_name": "Electronics",
+   "category_slug": "electronics",
+   "brand_name": null,
+   "vendor_name": "ApseShopping",
+   "vendor_slug": "apseshopping",
+   "image_url": null,
+   "default_variant": {
+    "id": "58cb946c-7b33-4f96-8f69-12931d0c7393",
+    "sku": "DEMO-SW-004",
+    "price_minor": 379900,
+    "compare_at_minor": null
+   },
+   "variant_count": 1,
+   "available": 40
+  },
+  {
+   "id": "8b2d9b82-71aa-40fe-ad96-4ebed09dff78",
+   "legacy_id": "DEMO006",
+   "slug": "tripod-stand-professional-62-aluminium",
+   "name": "Tripod Stand Professional — 62\" Aluminium",
+   "emoji": "📷",
+   "featured": false,
+   "is_demo": true,
+   "rating_avg": null,
+   "rating_count": 0,
+   "tags": [
+    "Electronics",
+    "Cameras",
+    "Accessories"
+   ],
+   "published_at": "2026-12-29T16:46:54.933Z",
+   "weight_g": 1200,
+   "wholesale_enabled": true,
+   "retail_enabled": true,
+   "returnable": true,
+   "category_name": "Electronics",
+   "category_slug": "electronics",
+   "brand_name": null,
+   "vendor_name": "ApseShopping",
+   "vendor_slug": "apseshopping",
+   "image_url": null,
+   "default_variant": {
+    "id": "f1007348-4450-423a-874d-33599537e757",
+    "sku": "DEMO-TRP-006",
+    "price_minor": 99900,
+    "compare_at_minor": null
+   },
+   "variant_count": 1,
+   "available": 40
+  }
+ ]
+}

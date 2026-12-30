@@ -1,0 +1,6 @@
+const password = 'fixture password 1';
+exports.password = password;
+exports.signIn = async (page, who) => { await page.goto('/login'); await page.getByLabel('Email').first().fill(`${who}@fixtures.test`); await page.getByLabel('Password').fill(password); await page.getByRole('button', { name: 'Sign in' }).click(); await page.waitForURL(u => u.pathname !== '/login'); };
+exports.newAccount = async (page, name) => { const email = `${name}-${Date.now()}@example.test`; await page.goto('/register'); await page.getByLabel('Full name').fill('Test Person'); await page.getByLabel(/^Email/).first().fill(email); await page.getByLabel('Password', { exact: true }).fill(password); await page.getByLabel('Password again').fill(password); await page.getByRole('button', { name: 'Create account' }).click(); await page.waitForURL(u => u.pathname !== '/register'); return email; };
+/** Collects anything a visitor's browser would report as broken. */
+exports.watch = page => { const bad = []; page.on('pageerror', e => bad.push(`error: ${e.message}`)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) bad.push(m.text().slice(0, 300)); }); page.on('response', r => { if (r.status() >= 500 || (r.status() >= 400 && !/\/api\/v1\/me$|\/content\//.test(r.url()))) bad.push(`${r.status()} ${r.url()}`); }); return bad; };

@@ -1,0 +1,50 @@
+{
+ "unread": 5,
+ "items": [
+  {
+   "id": "9ecad89c-a3ae-44bf-86d6-14113c962981",
+   "user_id": "9c07935d-bf90-4780-8cea-2e19f75ebca7",
+   "title": "ORD-2612-000001-V01 was delivered",
+   "body": "Hello Fixture Buyer, parcel ORD-2612-000001-V01 was marked as delivered. If something is wrong, request a return from your orders.",
+   "link": "/my-orders?order=201000b6-865c-449e-ac68-a09c84d3e511",
+   "read_at": null,
+   "created_at": "2026-12-29T16:48:38.878Z"
+  },
+  {
+   "id": "42480e19-d626-4768-89bb-e506f949cc1a",
+   "user_id": "9c07935d-bf90-4780-8cea-2e19f75ebca7",
+   "title": "ORD-2612-000001-V01 has shipped",
+   "body": "Hello Fixture Buyer, parcel ORD-2612-000001-V01 is on its way.",
+   "link": "/my-orders?order=201000b6-865c-449e-ac68-a09c84d3e511",
+   "read_at": null,
+   "created_at": "2026-12-29T16:48:38.873Z"
+  },
+  {
+   "id": "cdf287d9-5cb5-4ea1-92c8-d01d7bc46eb0",
+   "user_id": "9c07935d-bf90-4780-8cea-2e19f75ebca7",
+   "title": "Order ORD-2612-000002 confirmed",
+   "body": "Hello Fixture Buyer, your order ORD-2612-000002 is confirmed. We will tell you when each seller ships.",
+   "link": "/my-orders?order=f0f49f77-3a9e-4681-971e-3af4037dec40",
+   "read_at": null,
+   "created_at": "2026-12-29T16:48:23.843Z"
+  },
+  {
+   "id": "91070649-d359-4b50-a4b1-121fbdc92952",
+   "user_id": "9c07935d-bf90-4780-8cea-2e19f75ebca7",
+   "title": "Payment for ORD-2612-000002 did not go through",
+   "body": "Hello Fixture Buyer, the payment for order ORD-2612-000002 failed. You can try again from your orders while the items are held.",
+   "link": "/my-orders?order=f0f49f77-3a9e-4681-971e-3af4037dec40",
+   "read_at": null,
+   "created_at": "2026-12-29T16:48:23.837Z"
+  },
+  {
+   "id": "0440c864-9663-4570-b1ca-0349c4efe00f",
+   "user_id": "9c07935d-bf90-4780-8cea-2e19f75ebca7",
+   "title": "Order ORD-2612-000001 confirmed",
+   "body": "Hello Fixture Buyer, your order ORD-2612-000001 is confirmed. We will tell you when each seller ships.",
+   "link": "/my-orders?order=201000b6-865c-449e-ac68-a09c84d3e511",
+   "read_at": null,
+   "created_at": "2026-12-29T16:48:23.821Z"
+  }
+ ]
+}

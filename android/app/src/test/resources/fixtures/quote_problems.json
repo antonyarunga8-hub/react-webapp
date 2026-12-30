@@ -1,0 +1,87 @@
+{
+ "channel": "retail",
+ "currency": "INR",
+ "tax_label": "GST",
+ "tax_rate_configured": false,
+ "problems": [
+  {
+   "variant_id": "c0fab0de-e754-4a92-b1fb-7704225fef28",
+   "code": "insufficient_stock",
+   "available": 40,
+   "message": "Only 40 of Android Smartphone 128GB — Dual SIM Fast Charging left."
+  },
+  {
+   "variant_id": "07bb52af-f644-42fd-b338-87874d18b15b",
+   "code": "unavailable",
+   "message": "An item is no longer available."
+  }
+ ],
+ "groups": [
+  {
+   "vendor_id": "7a69e35b-db7c-4735-8286-3b68847f68ac",
+   "vendor_name": "ApseShopping",
+   "vendor_city": "Hubli",
+   "commission_bps": 1000,
+   "lines": [
+    {
+     "variant_id": "bb96993b-830a-48a9-a240-5b9ff4abee03",
+     "product_id": "12b1b669-40ba-41a7-8f2b-61a6333a5ac3",
+     "vendor_id": "7a69e35b-db7c-4735-8286-3b68847f68ac",
+     "vendor_name": "ApseShopping",
+     "vendor_city": "Hubli",
+     "commission_bps": 1000,
+     "name": "Bluetooth Earphones — Active Noise Cancelling Pro",
+     "variant": "Standard",
+     "sku": "DEMO-EAR-002",
+     "options": {},
+     "slug": "bluetooth-earphones-active-noise-cancelling-pro",
+     "emoji": "🎧",
+     "image_url": null,
+     "available": 40,
+     "qty": 2,
+     "unit_minor": 249900,
+     "line_minor": 499800,
+     "weight_g": 600,
+     "tax_bps": 0,
+     "discount_minor": 0,
+     "tax_minor": 0
+    },
+    {
+     "variant_id": "c0fab0de-e754-4a92-b1fb-7704225fef28",
+     "product_id": "168944b5-dd08-4383-b7c6-4aec720a9bc9",
+     "vendor_id": "7a69e35b-db7c-4735-8286-3b68847f68ac",
+     "vendor_name": "ApseShopping",
+     "vendor_city": "Hubli",
+     "commission_bps": 1000,
+     "name": "Android Smartphone 128GB — Dual SIM Fast Charging",
+     "variant": "Standard",
+     "sku": "DEMO-MOB-001",
+     "options": {},
+     "slug": "android-smartphone-128gb-dual-sim-fast-charging",
+     "emoji": "📱",
+     "image_url": null,
+     "available": 40,
+     "qty": 9999,
+     "unit_minor": 1499900,
+     "line_minor": 14997500100,
+     "weight_g": 1999800,
+     "tax_bps": 0,
+     "discount_minor": 0,
+     "tax_minor": 0
+    }
+   ],
+   "subtotal_minor": 14997999900,
+   "discount_minor": 0,
+   "tax_minor": 0,
+   "weight_g": 2000400,
+   "shipping_minor": 8001600,
+   "total_minor": 15006001500
+  }
+ ],
+ "promotion": null,
+ "subtotal_minor": 14997999900,
+ "discount_minor": 0,
+ "shipping_minor": 8001600,
+ "tax_minor": 0,
+ "total_minor": 15006001500
+}

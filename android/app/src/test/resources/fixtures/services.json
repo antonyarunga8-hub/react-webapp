@@ -1,0 +1,22 @@
+{
+ "items": [
+  {
+   "id": "a717ec06-6958-4849-bb1e-e605c5a83f9e",
+   "slug": "fixture-camera-cleaning",
+   "title": "Fixture camera cleaning",
+   "description": "A sample service for local testing.",
+   "category": "Repair",
+   "pricing": "fixed",
+   "price_minor": 80000,
+   "duration_min": 60,
+   "city": "Hubli",
+   "image_url": null,
+   "cancel_window_hours": 24,
+   "rating_avg": null,
+   "rating_count": 0,
+   "vendor_name": "ApseShopping",
+   "vendor_slug": "apseshopping"
+  }
+ ],
+ "total": 1
+}

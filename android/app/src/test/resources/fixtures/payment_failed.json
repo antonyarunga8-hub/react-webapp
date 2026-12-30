@@ -1,0 +1,11 @@
+{
+ "id": "30e55dc1-9f51-4ec9-8063-60c10edad03f",
+ "order_id": "f0f49f77-3a9e-4681-971e-3af4037dec40",
+ "invoice_id": null,
+ "provider": "sandbox",
+ "status": "failed",
+ "amount_minor": 254800,
+ "currency": "INR",
+ "redirect_url": null,
+ "failure_reason": "Declined or cancelled"
+}

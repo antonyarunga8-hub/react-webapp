@@ -1,0 +1,11 @@
+import { config, assertConfig } from './core/config.js';
+import { migrate, pool } from './core/db.js';
+import { startWorker } from './core/events.js';
+import { log } from './core/log.js';
+assertConfig();
+const { createApp, bootstrap } = await import('./app.js');
+if (process.env.MIGRATE_ON_START !== 'false') await migrate(m => log.info(m));
+await bootstrap();
+const stopWorker = process.env.WORKER === 'false' ? () => {} : startWorker();
+const server = createApp().listen(config.port, () => log.info({ port: config.port }, 'ApseShopping API ready'));
+for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => { stopWorker(); server.close(async () => { await pool.end(); process.exit(0); }); setTimeout(() => process.exit(1), 10000).unref(); });

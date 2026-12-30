@@ -1,47 +1,39 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { api, del, put } from '../lib/api';
+import { useAuth } from './AuthContext';
+import { useConfig } from './ConfigContext';
+
+const KEY = 'apse_saved', UUID = /^[0-9a-f-]{36}$/i;
+const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v) ? v.filter(x => typeof x === 'string') : []; } catch { return []; } };
+const write = v => { try { if (v.length) localStorage.setItem(KEY, JSON.stringify(v)); else localStorage.removeItem(KEY); } catch { /* storage blocked */ } };
 
 const WishlistContext = createContext();
-
+/** Saved product ids: on this device for guests, on the account once signed in. */
 export function WishlistProvider({ children }) {
-  const [wishlist, setWishlist] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('apse_wishlist')) || []; }
-    catch { return []; }
-  });
-
+  const { user, ready } = useAuth(), { status } = useConfig(), [ids, setIds] = useState(read), was = useRef(null), userId = user?.id;
   useEffect(() => {
-    localStorage.setItem('apse_wishlist', JSON.stringify(wishlist));
-  }, [wishlist]);
-
-  const addToWishlist = (product) => {
-    setWishlist(prev =>
-      prev.find(p => p.id === product.id) ? prev : [...prev, product]
-    );
-  };
-
-  const removeFromWishlist = (id) => {
-    setWishlist(prev => prev.filter(p => p.id !== id));
-  };
-
-  const toggleWishlist = (product) => {
-    if (wishlist.find(p => p.id === product.id)) {
-      removeFromWishlist(product.id);
-      return false;
-    } else {
-      addToWishlist(product);
-      return true;
-    }
-  };
-
-  const isWishlisted = (id) => wishlist.some(p => p.id === id);
-  const wishlistCount = wishlist.length;
-
-  return (
-    <WishlistContext.Provider value={{ wishlist, addToWishlist, removeFromWishlist, toggleWishlist, isWishlisted, wishlistCount }}>
-      {children}
-    </WishlistContext.Provider>
-  );
+    if (!ready || status !== 'ready') return;
+    (async () => {
+      let guest = read();
+      try { // the old site stored whole products under another key
+        const old = JSON.parse(localStorage.getItem('apse_wishlist'));
+        if (Array.isArray(old) && old.length) { const f = await Promise.all(old.slice(0, 50).map(p => api(`/products/${encodeURIComponent(p.id)}`).then(x => x.id, () => null))); guest = [...new Set([...guest, ...f.filter(Boolean)])]; }
+        localStorage.removeItem('apse_wishlist');
+      } catch { /* nothing usable */ }
+      if (userId) {
+        was.current = userId;
+        await Promise.all(guest.filter(x => UUID.test(x)).map(x => put(`/wishlist/${x}`).catch(() => {}))); write([]);
+        try { setIds((await api('/wishlist')).product_ids); } catch { /* keep what we have */ }
+      } else { const list = was.current ? [] : guest; was.current = null; write(list); setIds(list); }
+    })();
+  }, [ready, status, userId]);
+  const toggle = useCallback(async id => {
+    const on = !ids.includes(id), next = on ? [id, ...ids] : ids.filter(x => x !== id);
+    setIds(next);
+    if (!userId) { write(next); return on; }
+    try { await (on ? put(`/wishlist/${id}`) : del(`/wishlist/${id}`)); } catch (e) { setIds(ids); throw e; }
+    return on;
+  }, [ids, userId]);
+  return <WishlistContext.Provider value={useMemo(() => ({ ids, count: ids.length, has: id => ids.includes(id), toggle }), [ids, toggle])}>{children}</WishlistContext.Provider>;
 }
-
-export function useWishlist() {
-  return useContext(WishlistContext);
-}
+export const useWishlist = () => useContext(WishlistContext);

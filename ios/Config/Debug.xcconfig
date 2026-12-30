@@ -1,0 +1,7 @@
+#include "Shared.xcconfig"
+
+APSE_API_URL = http:/$()/localhost:4000/api/v1
+APSE_WEB_URL = http:/$()/localhost:4000
+
+// Optional and not committed: DEVELOPMENT_TEAM, another APSE_API_URL, and so on.
+#include? "Local.xcconfig"

@@ -1,201 +1,77 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import Layout from '../components/Layout';
-import { useAuth } from '../context/AuthContext';
-import { useOrders } from '../context/OrderContext';
+import { Button, Dialog, Empty, Field, Loaded, Notice, Pager, Pill, Tabs } from '../components/ui';
+import { useConfig } from '../context/ConfigContext';
+import { useToast } from '../context/ToastContext';
+import { post } from '../lib/api';
+import { useAction, useApi, useTitle } from '../lib/useApi';
+import { date, dateTime, label, money } from '../lib/format';
 
-const STATUS_COLOR = {
-  confirmed: '#2e6dce', packed: '#f59e0b', shipped: '#7c3aed', delivered: '#22c55e',
-};
+const REASONS = [['damaged', 'It arrived damaged'], ['wrong_item', 'I got the wrong item'], ['not_as_described', 'It isn’t as described'], ['changed_mind', 'I changed my mind'], ['other', 'Something else']];
 
-function BabyBillMini({ bill }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div style={{ border: '1px solid #e5e5e5', borderRadius: 8, marginBottom: 8 }}>
-      <div onClick={() => setOpen(o => !o)} style={{ padding: '10px 16px', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#fafafa', borderRadius: open ? '8px 8px 0 0' : 8 }}>
-        <div>
-          <span style={{ fontWeight: 700, fontSize: 13, color: '#1a1a2e' }}>{bill.vendor.name}</span>
-          <span style={{ fontSize: 11, color: '#888', marginLeft: 8 }}>{bill.vendor.city}</span>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ background: (STATUS_COLOR[bill.status] || '#888') + '20', color: STATUS_COLOR[bill.status] || '#888', fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 20, textTransform: 'uppercase' }}>{bill.status}</span>
-          <span style={{ fontWeight: 700, color: '#2e6dce', fontSize: 13 }}>₹{bill.totalAmount.toLocaleString()}</span>
-          <span style={{ color: '#2e6dce', fontSize: 14 }}>{open ? '▲' : '▼'}</span>
-        </div>
-      </div>
-      {open && (
-        <div style={{ padding: '12px 16px', borderTop: '1px solid #eee' }}>
-          {bill.lineItems.map(item => (
-            <div key={item.productId} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#444', marginBottom: 6, paddingBottom: 6, borderBottom: '1px solid #f5f5f5' }}>
-              <span>{item.emoji || '🛍️'} {item.productName.slice(0, 50)} × {item.qty}</span>
-              <span style={{ fontWeight: 600 }}>₹{item.lineTotal.toLocaleString()}</span>
-            </div>
-          ))}
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#666', marginTop: 6 }}>
-            <span>Shipping · {bill.totalWeightKg}kg · {bill.totalPackages} pkg</span>
-            <span>₹{bill.shippingAmount.toLocaleString()}</span>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: 13, color: '#2e6dce', marginTop: 6, paddingTop: 6, borderTop: '1px solid #eee' }}>
-            <span>Vendor Total</span><span>₹{bill.totalAmount.toLocaleString()}</span>
-          </div>
-        </div>
-      )}
-    </div>
-  );
+export function RatingForm({ url, onDone, title }) {
+  const act = useAction(), [f, set] = useState({ rating: '', title: '', body: '' });
+  return <form onSubmit={e => { e.preventDefault(); act.run(async () => { await post(url, { rating: Number(f.rating), ...(f.title && { title: f.title }), body: f.body }); onDone(); }); }}>{act.error && <Notice tone="bad">{act.error.message}</Notice>}<p>{title}</p><Field as="select" label="Rating" required value={f.rating} onChange={e => set({ ...f, rating: e.target.value })}><option value="">Choose</option>{[5, 4, 3, 2, 1].map(n => <option key={n} value={n}>{n} star{n > 1 && 's'}</option>)}</Field><Field label="Headline" maxLength={120} value={f.title} onChange={e => set({ ...f, title: e.target.value })} /><Field as="textarea" label="Your review" maxLength={3000} value={f.body} onChange={e => set({ ...f, body: e.target.value })} /><Button type="submit" busy={act.busy}>Send review</Button></form>;
 }
-
-function OrderCard({ order }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div style={{ border: '1px solid #e5e5e5', borderRadius: 12, marginBottom: 16, overflow: 'hidden' }}>
-      {/* Parent order header */}
-      <div onClick={() => setOpen(o => !o)} style={{ padding: '18px 22px', cursor: 'pointer', background: '#f9fafb', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: open ? '1px solid #e5e5e5' : 'none' }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
-            <span style={{ fontWeight: 800, fontSize: 14, color: '#1a1a2e' }}>{order.orderId}</span>
-            <span style={{ background: (STATUS_COLOR[order.status] || '#888') + '20', color: STATUS_COLOR[order.status] || '#888', fontSize: 11, fontWeight: 700, padding: '2px 10px', borderRadius: 20, textTransform: 'uppercase' }}>{order.status}</span>
-          </div>
-          <div style={{ fontSize: 12, color: '#888' }}>
-            {new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })} &nbsp;·&nbsp;
-            {order.itemCount} items &nbsp;·&nbsp; {order.vendorCount} vendor{order.vendorCount > 1 ? 's' : ''} &nbsp;·&nbsp; {order.totalPackages} packages
-          </div>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <div style={{ textAlign: 'right' }}>
-            <div style={{ fontWeight: 900, fontSize: 18, color: '#2e6dce' }}>₹{order.grandTotal.toLocaleString()}</div>
-            <div style={{ fontSize: 11, color: '#aaa' }}>incl. ₹{order.totalShipping} shipping</div>
-          </div>
-          <span style={{ color: '#2e6dce', fontSize: 18 }}>{open ? '▲' : '▼'}</span>
-        </div>
-      </div>
-
-      {open && (
-        <div style={{ padding: '20px 22px' }}>
-          {/* Delivery & payment info */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, marginBottom: 20 }}>
-            {[
-              ['📍 Deliver to', `${order.customer.city}, ${order.customer.pincode}`],
-              ['💳 Payment', order.paymentMethod === 'cod' ? 'Cash on Delivery' : 'Online'],
-              ['📅 Est. Delivery', order.estimatedDelivery],
-              ['⚖️ Total Weight', `${order.totalWeightKg} kg`],
-            ].map(([k, v]) => (
-              <div key={k} style={{ background: '#f9fafb', borderRadius: 6, padding: '8px 12px' }}>
-                <div style={{ fontSize: 10, color: '#888', marginBottom: 2 }}>{k}</div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: '#333' }}>{v}</div>
-              </div>
-            ))}
-          </div>
-
-          {/* Parent order totals */}
-          <div style={{ background: '#f0f4ff', borderRadius: 8, padding: '12px 16px', marginBottom: 20 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: '#555', marginBottom: 4 }}>
-              <span>Products Subtotal</span><span>₹{order.productSubtotal.toLocaleString()}</span>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: '#555', marginBottom: 8 }}>
-              <span>Total Shipping</span><span>₹{order.totalShipping.toLocaleString()}</span>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, fontSize: 16, color: '#2e6dce', paddingTop: 8, borderTop: '1px solid #bfdbfe' }}>
-              <span>Grand Total</span><span>₹{order.grandTotal.toLocaleString()}</span>
-            </div>
-          </div>
-
-          {/* Baby bills */}
-          <h4 style={{ fontWeight: 700, fontSize: 13, color: '#555', marginBottom: 10 }}>🧾 Vendor Bills</h4>
-          {order.babyBills.map(bill => <BabyBillMini key={bill.billId} bill={bill} />)}
-        </div>
-      )}
-    </div>
-  );
+export function PayDialog({ url, amount, currency, onClose, onPaid }) {
+  const { payment_methods: all = [] } = useConfig(), methods = all.filter(m => m.mode !== 'offline'), [m, setM] = useState(methods[0]?.key), [phone, setPhone] = useState(''), act = useAction(), mode = methods.find(x => x.key === m)?.mode;
+  const go = e => { e.preventDefault(); act.run(async () => { const p = await post(url, { provider: m, client: 'web', ...(phone && { phone }) }); if (p.redirect_url) window.location.assign(p.redirect_url); else onPaid(p); }); };
+  return <Dialog title={`Pay ${money(amount, currency)}`} onClose={onClose}>{methods.length ? <form onSubmit={go}>{act.error && <Notice tone="bad">{act.error.message}</Notice>}{methods.map(x => <label key={x.key} className="choice"><input type="radio" name="method" checked={m === x.key} onChange={() => setM(x.key)} /><span>{x.label}</span></label>)}{mode === 'phone' && <Field label="Phone to charge" type="tel" required value={phone} onChange={e => setPhone(e.target.value)} />}<Button type="submit" busy={act.busy}>Continue to pay</Button></form> : <p>Online payment isn’t available yet. Contact us and we’ll arrange it with you.</p>}</Dialog>;
 }
+function ReturnForm({ item, onDone }) {
+  const act = useAction(), max = item.qty - item.returned_qty, [f, set] = useState({ qty: '1', reason: '', detail: '', resolution: 'refund' });
+  return <form onSubmit={e => { e.preventDefault(); act.run(async () => { await post(`/orders/items/${item.id}/return`, { ...f, qty: Number(f.qty), detail: f.detail || undefined }); onDone(); }); }}>{act.error && <Notice tone="bad">{act.error.message}</Notice>}<p>{item.name}</p><Field label={`How many (up to ${max})`} type="number" min={1} max={max} required value={f.qty} onChange={e => set({ ...f, qty: e.target.value })} /><Field as="select" label="Reason" required value={f.reason} onChange={e => set({ ...f, reason: e.target.value })}><option value="">Choose</option>{REASONS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Field><Field as="select" label="What would you like?" required value={f.resolution} onChange={e => set({ ...f, resolution: e.target.value })}><option value="refund">A refund</option><option value="exchange">An exchange</option></Field><Field as="textarea" label="Details" maxLength={1000} value={f.detail} onChange={e => set({ ...f, detail: e.target.value })} /><Button type="submit" busy={act.busy}>Ask for a return</Button></form>;
+}
+function CancelForm({ order, onDone }) { const act = useAction(), [r, setR] = useState(''); return <form onSubmit={e => { e.preventDefault(); act.run(async () => { await post(`/orders/${order.id}/cancel`, { reason: r }); onDone(); }); }}>{act.error && <Notice tone="bad">{act.error.message}</Notice>}<p>You can cancel until something ships. If you’ve paid, we’ll start a refund.</p><Field label="Why are you cancelling?" required maxLength={300} value={r} onChange={e => setR(e.target.value)} /><Button type="submit" tone="danger" busy={act.busy}>Cancel order</Button></form>; }
 
+export function OrderDetail({ id, placed }) {
+  const state = useApi(`/orders/${id}`), { state: nav } = useLocation(), toast = useToast(), [open, setOpen] = useState(null);
+  const done = msg => { setOpen(null); toast.success(msg); state.reload(); };
+  return <Loaded state={state} label="Loading your order">{o => {
+    const live = !['cancelled', 'delivered'].includes(o.status), shipped = o.vendor_orders.some(v => ['shipped', 'delivered'].includes(v.status));
+    return <div>
+      <p className="crumbs"><Link to="/my-orders">All orders</Link></p>
+      {placed && o.status !== 'pending_payment' && <Notice tone="good">Thank you. We’ve got your order, number {o.number}.</Notice>}
+      {o.status === 'pending_payment' && <Notice tone="warn">{nav?.payment_error ? `Payment couldn’t start: ${nav.payment_error} ` : ''}Waiting for payment. We’re holding these items until {dateTime(o.hold_expires_at)}.</Notice>}
+      <div className="spread"><h1>Order {o.number}</h1><Pill value={o.status} /></div>
+      <p className="muted">Placed {dateTime(o.created_at)}{o.cancelled_reason && `. Cancelled: ${o.cancelled_reason}`}</p>
+      <div className="cluster" style={{ marginBottom: 20 }}>{o.status === 'pending_payment' && <Button onClick={() => setOpen({ t: 'pay' })}>Pay now</Button>}{live && !shipped && <Button tone="quiet" onClick={() => setOpen({ t: 'cancel' })}>Cancel order</Button>}<Button tone="quiet" to={`/support/new?order=${o.id}`}>Get help</Button>{o.invoices.map(i => <Button key={i.id} tone="quiet" to={`/invoice/${i.id}`}>Invoice {i.number}</Button>)}</div>
+      <div className="side-right"><div className="stack">{o.vendor_orders.map(v => <section key={v.id} className="card pad">
+        <div className="spread"><h2 style={{ margin: 0 }}>Parcel from {v.vendor_name}</h2><Pill value={v.status} /></div>
+        <ul className="mini-lines">{v.items.map(i => <li key={i.id}><div><strong>{i.name}</strong><p>{i.qty} × {money(i.unit_minor, o.currency)}{i.returned_qty > 0 && ` · ${i.returned_qty} returned`}</p>{v.status === 'delivered' && <p className="cluster">{i.returned_qty < i.qty && <button type="button" className="link" onClick={() => setOpen({ t: 'return', item: i })}>Return this</button>}{i.product_id && <button type="button" className="link" onClick={() => setOpen({ t: 'review', item: i })}>Write a review</button>}</p>}</div><span>{money(i.line_minor, o.currency)}</span></li>)}</ul>
+        {v.shipments.map(s => <div key={s.id} style={{ marginTop: 16 }}><p><strong>{s.carrier}</strong> {s.tracking_url ? <a href={s.tracking_url} target="_blank" rel="noopener noreferrer">{s.tracking_number || 'Track parcel'}</a> : s.tracking_number}</p><ul className="timeline">{[...(s.events || [])].reverse().map((e, i) => <li key={i}><strong>{label(e.status)}</strong>{e.location && `, ${e.location}`}<br /><span className="muted">{dateTime(e.at)}{e.note && ` · ${e.note}`}</span></li>)}</ul></div>)}
+      </section>)}
+        {o.returns.length > 0 && <section className="card pad"><h2>Returns</h2><ul>{o.returns.map(r => <li key={r.id} className="spread"><span>{r.number}: {r.qty} item{r.qty > 1 && 's'}, {label(r.reason).toLowerCase()}{r.note && `. ${r.note}`}</span><Pill value={r.status} /></li>)}</ul></section>}
+        {o.refunds.length > 0 && <section className="card pad"><h2>Refunds</h2><ul>{o.refunds.map(r => <li key={r.number} className="spread"><span>{r.number}: {money(r.amount_minor, o.currency)}. {r.reason}</span><Pill value={r.status} /></li>)}</ul></section>}
+      </div><aside className="card pad"><h2>Summary</h2><dl className="sum"><div><dt>Items</dt><dd>{money(o.subtotal_minor, o.currency)}</dd></div>{o.discount_minor > 0 && <div><dt>Discount</dt><dd>−{money(o.discount_minor, o.currency)}</dd></div>}<div><dt>Delivery</dt><dd>{money(o.shipping_minor, o.currency)}</dd></div><div className="total"><dt>Total</dt><dd>{money(o.total_minor, o.currency)}</dd></div></dl><h3 style={{ marginTop: 18 }}>Payment</h3><p>{label(o.payment_method)} <Pill value={o.payment_status} /></p><h3>Delivering to</h3><address>{[o.address.name, o.address.line1, o.address.line2, `${o.address.city} ${o.address.postal_code || ''}`, o.address.region, o.address.phone].filter(Boolean).map(l => <span key={l}>{l}<br /></span>)}</address></aside></div>
+      {open?.t === 'pay' && <PayDialog url={`/orders/${o.id}/pay`} amount={o.total_minor} currency={o.currency} onClose={() => setOpen(null)} onPaid={p => window.location.assign(`/payment/return/${p.id}`)} />}
+      {open?.t === 'cancel' && <Dialog title="Cancel this order?" onClose={() => setOpen(null)}><CancelForm order={o} onDone={() => done('Order cancelled')} /></Dialog>}
+      {open?.t === 'return' && <Dialog title="Return an item" onClose={() => setOpen(null)}><ReturnForm item={open.item} onDone={() => done('Return requested')} /></Dialog>}
+      {open?.t === 'review' && <Dialog title="Write a review" onClose={() => setOpen(null)}><RatingForm url={`/products/${open.item.product_id}/reviews`} title={open.item.name} onDone={() => done('Thanks. Your review appears once it’s been checked.')} /></Dialog>}
+    </div>;
+  }}</Loaded>;
+}
+function Orders() {
+  const [offset, setOffset] = useState(0), state = useApi(`/orders?limit=20&offset=${offset}`, { keep: true });
+  return <Loaded state={state}>{d => (d.items.length ? <><ul className="list">{d.items.map(o => <li key={o.id}><Link className="list-link" to={`/my-orders?order=${o.id}`}><div><strong>{o.number}</strong><p className="muted">{date(o.created_at)} · {o.item_count} item{o.item_count === 1 ? '' : 's'}{o.vendor_count > 1 && ` from ${o.vendor_count} sellers`}</p></div><div className="right"><strong>{money(o.total_minor, o.currency)}</strong><p><Pill value={o.status} /></p></div></Link></li>)}</ul><Pager {...d} limit={20} offset={offset} onChange={setOffset} /></> : <Empty title="No orders yet" action={<Button to="/retail">Start shopping</Button>} />)}</Loaded>;
+}
+function Rfqs() { const s = useApi('/rfqs?limit=100'); return <Loaded state={s}>{d => (d.items.length ? <ul className="list">{d.items.map(r => <li key={r.id}><Link className="list-link" to={`/rfq/${r.id}`}><div><strong>{r.title}</strong><p className="muted">{r.number} · {r.qty} {r.unit} · {date(r.created_at)}</p></div><div className="right"><Pill value={r.status} />{r.open_quotes > 0 && <p className="muted">{r.open_quotes} quote{r.open_quotes > 1 && 's'} to review</p>}</div></Link></li>)}</ul> : <Empty icon="file-invoice" title="No quote requests yet" action={<Button to="/request-quote">Request a quote</Button>} />)}</Loaded>; }
+function BookingDialog({ id, onClose, onChange }) {
+  const s = useApi(`/bookings/${id}`), act = useAction(), [msg, setMsg] = useState('');
+  return <Dialog title="Booking" onClose={onClose}><Loaded state={s}>{b => <><p><strong>{b.number}</strong> <Pill value={b.status} /><br />{dateTime(b.starts_at)}{b.price_minor != null && ` · ${money(b.price_minor, b.currency)}`}</p>{act.error && <Notice tone="bad">{act.error.message}</Notice>}<ul className="thread">{b.messages.map(m => <li key={m.id} className={m.from_customer ? 'mine' : ''}><small>{m.from_customer ? 'You' : 'Provider'}, {dateTime(m.at)}</small>{m.body}</li>)}</ul><form onSubmit={e => { e.preventDefault(); act.run(async () => { await post(`/bookings/${id}/messages`, { body: msg }); setMsg(''); s.reload(); }); }}><Field as="textarea" label="Message the provider" required maxLength={2000} value={msg} onChange={e => setMsg(e.target.value)} /><div className="cluster"><Button type="submit" busy={act.busy}>Send</Button>{['requested', 'confirmed'].includes(b.status) && <Button tone="danger" busy={act.busy} onClick={() => act.run(async () => { await post(`/bookings/${id}/cancel`); s.reload(); onChange(); })}>Cancel booking</Button>}</div></form>{b.status === 'completed' && <><hr /><h3>Review this service</h3><RatingForm url={`/bookings/${id}/review`} onDone={onClose} /></>}</>}</Loaded></Dialog>;
+}
+function Bookings() { const s = useApi('/bookings?limit=100'), [open, setOpen] = useState(null); return <><Loaded state={s}>{d => (d.items.length ? <ul className="list">{d.items.map(b => <li key={b.id}><button type="button" className="list-link" style={{ width: '100%', border: 0, background: 'none', textAlign: 'left' }} onClick={() => setOpen(b.id)}><div><strong>{b.service_title}</strong><p className="muted">{b.vendor_name} · {dateTime(b.starts_at)}</p></div><Pill value={b.status} /></button></li>)}</ul> : <Empty icon="calendar" title="No bookings yet" action={<Button to="/services">Find a service</Button>} />)}</Loaded>{open && <BookingDialog id={open} onClose={() => setOpen(null)} onChange={s.reload} />}</>; }
+function Invoices() { const s = useApi('/me/invoices'), [pay, setPay] = useState(null); return <><Loaded state={s}>{d => (d.items.length ? <div className="table-wrap"><table><thead><tr><th>Invoice</th><th>Issued</th><th>Status</th><th className="num">Amount</th><th /></tr></thead><tbody>{d.items.map(i => <tr key={i.id}><td><Link to={`/invoice/${i.id}`}>{i.number}</Link></td><td>{date(i.issued_at)}</td><td><Pill value={i.status} /></td><td className="num">{money(i.total_minor, i.currency)}</td><td>{i.status === 'issued' && i.kind !== 'customer' && <Button small onClick={() => setPay(i)}>Pay</Button>}</td></tr>)}</tbody></table></div> : <Empty icon="receipt" title="No invoices yet" />)}</Loaded>{pay && <PayDialog url={`/invoices/${pay.id}/pay`} amount={pay.total_minor} currency={pay.currency} onClose={() => setPay(null)} onPaid={p => window.location.assign(`/payment/return/${p.id}`)} />}</>; }
+
+/** The old site saved "orders" in the browser and never sent them anywhere. Say so instead of dropping them silently. */
+function OldBrowserOrders() {
+  const [n, setN] = useState(() => { try { return ['apse_orders', 'apse_rfqs'].reduce((s, k) => s + (JSON.parse(localStorage.getItem(k)) || []).length, 0); } catch { return 0; } });
+  if (!n) return null;
+  return <Notice tone="warn">This browser holds {n} order{n > 1 && 's'} or quote request{n > 1 && 's'} made on our old site. They were saved only here and never reached us, so nothing was sent or charged. Please place them again if you still need them. <button type="button" className="link" onClick={() => { localStorage.removeItem('apse_orders'); localStorage.removeItem('apse_rfqs'); setN(0); }}>Delete them from this browser</button></Notice>;
+}
+const TABS = [['orders', 'Orders', Orders], ['rfqs', 'Quote requests', Rfqs], ['bookings', 'Bookings', Bookings], ['invoices', 'Invoices', Invoices]];
 export default function MyOrdersPage() {
-  const { user } = useAuth();
-  const { getOrdersByUser, getRFQsByUser } = useOrders();
-  const [tab, setTab] = useState('orders');
-
-  if (!user) {
-    return (
-      <Layout>
-        <div style={{ textAlign: 'center', padding: '80px 20px' }}>
-          <div style={{ fontSize: 64, marginBottom: 16 }}>🔒</div>
-          <h2 style={{ fontWeight: 700, marginBottom: 8 }}>Login to view your orders</h2>
-          <Link to="/login"><button style={{ background: '#2e6dce', color: '#fff', border: 'none', padding: '12px 32px', borderRadius: 6, fontWeight: 700, cursor: 'pointer', marginTop: 12 }}>Login</button></Link>
-        </div>
-      </Layout>
-    );
-  }
-
-  const myOrders = getOrdersByUser(user.id);
-  const myRFQs = getRFQsByUser(user.id);
-
-  const rfqStatusColor = { open: '#f59e0b', matched: '#2e6dce', discussion: '#7c3aed', agreed: '#16a34a', invoiced: '#1d4ed8', released: '#22c55e' };
-
-  return (
-    <Layout>
-      <div style={{ maxWidth: 1000, margin: '0 auto', padding: '32px 20px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 28, flexWrap: 'wrap', gap: 12 }}>
-          <div>
-            <h1 style={{ fontSize: 26, fontWeight: 900, color: '#1a1a2e', marginBottom: 4 }}>My Account</h1>
-            <p style={{ color: '#888', fontSize: 14 }}>Welcome, <strong>{user.name}</strong></p>
-          </div>
-          <div style={{ display: 'inline-flex', border: '1px solid #ddd', borderRadius: 8, overflow: 'hidden' }}>
-            {[['orders', `📦 Orders (${myOrders.length})`], ['rfqs', `📋 RFQs (${myRFQs.length})`]].map(([key, label]) => (
-              <button key={key} onClick={() => setTab(key)}
-                style={{ padding: '10px 22px', fontSize: 13, fontWeight: 700, border: 'none', cursor: 'pointer', background: tab === key ? '#2e6dce' : '#fff', color: tab === key ? '#fff' : '#555' }}>
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Orders tab */}
-        {tab === 'orders' && (
-          myOrders.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '60px 20px', background: '#fff', borderRadius: 12, border: '1px solid #e5e5e5' }}>
-              <div style={{ fontSize: 56, marginBottom: 12 }}>📦</div>
-              <h3 style={{ fontWeight: 700, marginBottom: 8 }}>No orders yet</h3>
-              <Link to="/retail"><button style={{ background: '#2e6dce', color: '#fff', border: 'none', padding: '12px 28px', borderRadius: 6, fontWeight: 700, cursor: 'pointer' }}>Start Shopping</button></Link>
-            </div>
-          ) : (
-            myOrders.map(order => <OrderCard key={order.orderId} order={order} />)
-          )
-        )}
-
-        {/* RFQs tab */}
-        {tab === 'rfqs' && (
-          myRFQs.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '60px 20px', background: '#fff', borderRadius: 12, border: '1px solid #e5e5e5' }}>
-              <div style={{ fontSize: 56, marginBottom: 12 }}>📋</div>
-              <h3 style={{ fontWeight: 700, marginBottom: 8 }}>No RFQs yet</h3>
-              <Link to="/request-quote"><button style={{ background: '#2e6dce', color: '#fff', border: 'none', padding: '12px 28px', borderRadius: 6, fontWeight: 700, cursor: 'pointer' }}>Submit an RFQ</button></Link>
-            </div>
-          ) : (
-            myRFQs.map(rfq => (
-              <div key={rfq.rfqId} style={{ border: '1px solid #e5e5e5', borderRadius: 10, padding: '18px 22px', marginBottom: 14, background: '#fff' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 10 }}>
-                  <div>
-                    <div style={{ fontWeight: 800, fontSize: 14, color: '#1a1a2e', marginBottom: 4 }}>{rfq.rfqId}</div>
-                    <div style={{ fontSize: 12, color: '#888', marginBottom: 6 }}>{rfq.category} · {rfq.tradeType} · {rfq.location?.city}, {rfq.location?.state}</div>
-                    <div style={{ fontSize: 13, color: '#444' }}>{rfq.productDesc?.slice(0, 100)}{rfq.productDesc?.length > 100 ? '...' : ''}</div>
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
-                    <span style={{ background: (rfqStatusColor[rfq.status] || '#888') + '20', color: rfqStatusColor[rfq.status] || '#888', fontSize: 11, fontWeight: 700, padding: '3px 12px', borderRadius: 20, textTransform: 'uppercase' }}>{rfq.status}</span>
-                    {rfq.invoice && <span style={{ fontWeight: 800, color: '#2e6dce', fontSize: 15 }}>₹{rfq.invoice.totalAmount?.toLocaleString()}</span>}
-                    {rfq.escrowType && <span style={{ fontSize: 11, color: rfq.escrowType === 'platform' ? '#2e6dce' : '#7c3aed', fontWeight: 600 }}>{rfq.escrowType === 'platform' ? '🔐 Platform Escrow' : '🏦 External Escrow'}</span>}
-                  </div>
-                </div>
-                <div style={{ marginTop: 12 }}>
-                  <Link to={`/rfq/${rfq.rfqId}`}>
-                    <button style={{ background: '#f0f4fb', border: '1px solid #dce8fb', color: '#2e6dce', padding: '7px 16px', borderRadius: 6, fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>
-                      View Discussion & Details →
-                    </button>
-                  </Link>
-                </div>
-              </div>
-            ))
-          )
-        )}
-      </div>
-    </Layout>
-  );
+  useTitle('Your orders'); const [params, setParams] = useSearchParams(), order = params.get('order'), tab = TABS.find(t => t[0] === params.get('tab')) || TABS[0], View = tab[2];
+  return <Layout><div className="wrap section">{order ? <OrderDetail key={order} id={order} placed={params.get('placed') === '1'} /> : <><h1>Orders and requests</h1><OldBrowserOrders /><Tabs label="Your activity" tabs={TABS} value={tab[0]} onChange={k => setParams({ tab: k })} /><View /></>}</div></Layout>;
 }

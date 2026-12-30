@@ -1,0 +1,7 @@
+{
+  "name": "apseshopping-e2e",
+  "private": true,
+  "description": "Browser tests of the real shop, API and database together",
+  "scripts": { "test": "playwright test" },
+  "devDependencies": { "axe-core": "4.10.3", "playwright": "1.63.0" }
+}

@@ -1,111 +1,40 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Layout from '../components/Layout';
+import { ProductImage } from '../components/ProductCard';
+import { Qty } from './ProductDetailPage';
+import { Button, Empty, ErrorState, Field, Loading, Notice } from '../components/ui';
 import { useCart } from '../context/CartContext';
+import { useToast } from '../context/ToastContext';
+import { useAuth } from '../context/AuthContext';
+import { useTitle } from '../lib/useApi';
+import { money, weight } from '../lib/format';
 
+export function Totals({ quote: q }) {
+  return <dl className="sum"><div><dt>Items</dt><dd>{money(q.subtotal_minor)}</dd></div>{q.discount_minor > 0 && <div><dt>Discount{q.promotion?.code ? ` (${q.promotion.code})` : ''}</dt><dd>−{money(q.discount_minor)}</dd></div>}<div><dt>Delivery{q.groups.length > 1 ? ` from ${q.groups.length} sellers` : ''}</dt><dd>{q.shipping_minor ? money(q.shipping_minor) : 'Free'}</dd></div><div className="total"><dt>Total</dt><dd>{money(q.total_minor)}</dd></div>{q.tax_minor > 0 && <div className="muted"><dt>Includes {q.tax_label}</dt><dd>{money(q.tax_minor)}</dd></div>}</dl>;
+}
+export const Problems = ({ quote }) => (quote?.problems?.length ? <Notice tone="warn"><ul>{quote.problems.map((p, i) => <li key={i}>{p.message}</li>)}</ul></Notice> : null);
+export function PromoForm() {
+  const { promo, setPromo, quote } = useCart(), [code, setCode] = useState(promo);
+  return <form onSubmit={e => { e.preventDefault(); setPromo(code.trim().toUpperCase()); }} style={{ margin: '14px 0' }}><Field label="Promotion code" optional={false} value={code} maxLength={40} autoComplete="off" onChange={e => setCode(e.target.value)} /><div className="cluster"><Button type="submit" small tone="quiet">Apply code</Button>{promo && <Button small tone="quiet" onClick={() => { setPromo(''); setCode(''); }}>Remove</Button>}{promo && quote?.promotion && <span className="muted">{quote.promotion.code} applied</span>}</div></form>;
+}
 export default function CartPage() {
-  const { cartItems, removeFromCart, updateQty, cartTotal, clearCart } = useCart();
-
-  if (cartItems.length === 0) {
-    return (
-      <Layout>
-        <div style={{ textAlign: 'center', padding: '80px 20px' }}>
-          <div style={{ fontSize: 72, marginBottom: 20 }}>🛒</div>
-          <h2 style={{ fontSize: 24, fontWeight: 700, color: '#333', marginBottom: 12 }}>Your cart is empty</h2>
-          <p style={{ color: '#888', marginBottom: 28 }}>Looks like you haven't added anything yet.</p>
-          <Link to="/retail">
-            <button style={{ background: '#2e6dce', color: '#fff', border: 'none', padding: '14px 36px', borderRadius: 4, fontWeight: 700, fontSize: 15, cursor: 'pointer' }}>
-              Continue Shopping
-            </button>
-          </Link>
-        </div>
-      </Layout>
-    );
-  }
-
+  useTitle('Your cart');
+  const { quote, items, setQty, clear, loading, error, refresh, channel, setChannel } = useCart(), { user } = useAuth(), toast = useToast();
+  const change = async (id, n) => { try { await setQty(id, n); } catch (e) { toast.error(e.message); } };
   return (
-    <Layout>
-      <div style={{ maxWidth: 1100, margin: '0 auto', padding: '32px 20px' }}>
-        <h1 style={{ fontSize: 26, fontWeight: 800, marginBottom: 28, color: '#222' }}>🛒 Your Cart</h1>
-
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: 28, alignItems: 'start' }}>
-          {/* Cart Items */}
-          <div>
-            {cartItems.map(item => (
-              <div key={item.id} style={{ display: 'flex', gap: 20, padding: '20px', background: '#fff', border: '1px solid #e8e8e8', borderRadius: 6, marginBottom: 14, alignItems: 'center' }}>
-                {/* Image */}
-                <div style={{ width: 90, height: 90, background: '#f9f9f9', borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, border: '1px solid #eee' }}>
-                  {item.img
-                    ? <img src={item.img} alt={item.name} style={{ maxWidth: 80, maxHeight: 80, objectFit: 'contain' }} />
-                    : <span style={{ fontSize: 44 }}>{item.emoji || '🛍️'}</span>}
-                </div>
-
-                {/* Details */}
-                <div style={{ flex: 1 }}>
-                  <h3 style={{ fontSize: 14, fontWeight: 600, color: '#333', marginBottom: 6, lineHeight: 1.4 }}>{item.name}</h3>
-                  <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}>
-                    <span style={{ color: '#999', textDecoration: 'line-through', fontSize: 12 }}>₹{item.oldPrice?.toLocaleString()}</span>
-                    <span style={{ color: '#2e6dce', fontWeight: 700, fontSize: 16 }}>₹{item.newPrice.toLocaleString()}</span>
-                  </div>
-                  {/* Qty controls */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <button onClick={() => updateQty(item.id, item.qty - 1)}
-                      style={{ width: 30, height: 30, border: '1px solid #ddd', background: '#f5f5f5', borderRadius: 4, cursor: 'pointer', fontSize: 16, fontWeight: 700 }}>−</button>
-                    <span style={{ fontSize: 15, fontWeight: 600, minWidth: 24, textAlign: 'center' }}>{item.qty}</span>
-                    <button onClick={() => updateQty(item.id, item.qty + 1)}
-                      style={{ width: 30, height: 30, border: '1px solid #ddd', background: '#f5f5f5', borderRadius: 4, cursor: 'pointer', fontSize: 16, fontWeight: 700 }}>+</button>
-                    <span style={{ color: '#aaa', fontSize: 12, marginLeft: 8 }}>Subtotal: <strong style={{ color: '#333' }}>₹{(item.newPrice * item.qty).toLocaleString()}</strong></span>
-                  </div>
-                </div>
-
-                {/* Remove */}
-                <button onClick={() => removeFromCart(item.id)}
-                  style={{ background: 'none', border: 'none', color: '#e53e3e', cursor: 'pointer', fontSize: 20, padding: 4 }}>✕</button>
-              </div>
-            ))}
-
-            <div style={{ display: 'flex', gap: 12, marginTop: 8 }}>
-              <Link to="/retail">
-                <button style={{ background: '#f5f5f5', color: '#333', border: '1px solid #ddd', padding: '10px 22px', borderRadius: 4, fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
-                  ← Continue Shopping
-                </button>
-              </Link>
-              <button onClick={clearCart}
-                style={{ background: '#fff', color: '#e53e3e', border: '1px solid #e53e3e', padding: '10px 22px', borderRadius: 4, fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
-                Clear Cart
-              </button>
-            </div>
-          </div>
-
-          {/* Order Summary */}
-          <div style={{ background: '#fff', border: '1px solid #e8e8e8', borderRadius: 6, padding: '24px', position: 'sticky', top: 80 }}>
-            <h3 style={{ fontSize: 16, fontWeight: 700, marginBottom: 20, paddingBottom: 12, borderBottom: '1px solid #eee' }}>Order Summary</h3>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10, fontSize: 14, color: '#666' }}>
-              <span>Items ({cartItems.reduce((s, i) => s + i.qty, 0)})</span>
-              <span>₹{cartTotal.toLocaleString()}</span>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10, fontSize: 14, color: '#666' }}>
-              <span>Shipping (est.)</span>
-              <span style={{ fontWeight: 600, color: '#333' }}>Calculated at checkout</span>
-            </div>
-            <div style={{ borderTop: '1px solid #eee', paddingTop: 14, marginTop: 14, display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: 17 }}>
-              <span>Subtotal</span>
-              <span style={{ color: '#2e6dce' }}>₹{cartTotal.toLocaleString()}</span>
-            </div>
-            <p style={{ fontSize: 11, color: '#888', marginTop: 8 }}>* Weight-based shipping calculated per vendor at checkout</p>
-            <Link to="/checkout">
-              <button style={{ width: '100%', background: '#2e6dce', color: '#fff', border: 'none', padding: '14px', borderRadius: 4, fontWeight: 700, fontSize: 15, cursor: 'pointer', marginTop: 18, letterSpacing: 0.5 }}>
-                Proceed to Checkout →
-              </button>
-            </Link>
-            <Link to="/request-quote">
-              <button style={{ width: '100%', background: '#f5f5f5', color: '#333', border: '1px solid #ddd', padding: '11px', borderRadius: 4, fontWeight: 600, fontSize: 13, cursor: 'pointer', marginTop: 10 }}>
-                Request for Quote
-              </button>
-            </Link>
-          </div>
-        </div>
-      </div>
-    </Layout>
+    <Layout><div className="wrap section"><h1>Your cart</h1>
+      {!items.length && !loading ? <Empty icon="cart-shopping" title="Your cart is empty" action={<Button to="/retail">Start shopping</Button>} />
+        : !quote ? error ? <ErrorState error={error} retry={refresh} /> : <Loading label="Pricing your cart" />
+          : <div className="side-right"><div>
+            {error && <Notice tone="bad">{error.message}</Notice>}<Problems quote={quote} />
+            {user?.wholesale && <div className="cluster" style={{ marginBottom: 12 }}><label className="cluster">Buying as <select style={{ width: 'auto' }} value={channel} onChange={e => setChannel(e.target.value)}><option value="retail">Retail</option><option value="wholesale">Wholesale</option></select></label></div>}
+            {quote.groups.map(g => <section key={g.vendor_id}><h2 style={{ fontSize: '1rem', marginTop: 18 }}>From {g.vendor_name}{g.vendor_city && `, ${g.vendor_city}`}</h2><ul className="lines">{g.lines.map(l => (
+              <li key={l.variant_id}><span className="line-thumb"><ProductImage product={l} /></span>
+                <div><Link to={`/product-info/${l.slug}`}>{l.name}</Link>{l.variant !== 'Standard' && <p className="muted">{l.variant}</p>}<p className="muted">{money(l.unit_minor)} each</p><div className="cluster"><Qty label={`Quantity of ${l.name}`} value={l.qty} onChange={n => change(l.variant_id, n)} /><button type="button" className="link" onClick={() => change(l.variant_id, 0)}>Remove</button></div></div>
+                <strong>{money(l.line_minor)}</strong></li>))}</ul><p className="muted">Delivery for {weight(g.weight_g)}: {g.shipping_minor ? money(g.shipping_minor) : 'free'}</p></section>)}
+            <div className="spread" style={{ marginTop: 20 }}><Button to="/retail" tone="quiet">Continue shopping</Button><Button tone="quiet" onClick={clear}>Empty cart</Button></div>
+          </div><aside className="card pad" aria-busy={loading}><h2>Summary</h2><Totals quote={quote} /><PromoForm /><Button to="/checkout" block>Check out</Button><Button to="/request-quote" tone="quiet" block>Ask for a bulk quote</Button></aside></div>}
+    </div></Layout>
   );
 }

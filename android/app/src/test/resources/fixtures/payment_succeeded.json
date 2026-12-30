@@ -1,0 +1,11 @@
+{
+ "id": "5fab1bd0-ccb1-47a3-917f-9dba72f8da9d",
+ "order_id": "f0f49f77-3a9e-4681-971e-3af4037dec40",
+ "invoice_id": null,
+ "provider": "sandbox",
+ "status": "succeeded",
+ "amount_minor": 254800,
+ "currency": "INR",
+ "redirect_url": null,
+ "failure_reason": null
+}

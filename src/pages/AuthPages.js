@@ -1,0 +1,38 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
+import Layout from '../components/Layout';
+import { Button, Empty, Field, Loading, Notice } from '../components/ui';
+import { useAuth } from '../context/AuthContext';
+import { post } from '../lib/api';
+import { useAction, useTitle } from '../lib/useApi';
+import { NICHE_CONFIG } from '../nicheConfig';
+
+/** Only ever returns to a page on this site. */
+export const safePath = p => (typeof p === 'string' && /^\/(?![/\\])/.test(p) ? p : null);
+function Shell({ title, children, foot }) { useTitle(title); const { niche } = useAuth(), n = niche && NICHE_CONFIG[niche]; return <Layout><div className="wrap section tight"><div className="card pad">{n && <p className="muted"><span aria-hidden="true">{n.icon}</span> {n.name} on ApseShopping</p>}<h1>{title}</h1>{children}</div>{foot && <p className="center" style={{ marginTop: 16 }}>{foot}</p>}</div></Layout>; }
+
+export function LoginPage() {
+  const { user, login } = useAuth(), { state } = useLocation(), act = useAction(), [f, set] = useState({ email: '', password: '', otp: '' }), [otp, setOtp] = useState(false), from = safePath(state?.from);
+  if (user) return <Navigate to={user.mfa_required ? '/account?setup=mfa' : from || '/'} replace />;
+  const submit = e => { e.preventDefault(); act.run(async () => { try { await login({ email: f.email, password: f.password, ...(otp && { otp: f.otp }) }); } catch (err) { if (err.code === 'otp_required') { setOtp(true); return; } throw err; } }); };
+  return <Shell title="Sign in" foot={<>New here? <Link to="/register" state={state}>Create an account</Link></>}>{from && <Notice>Sign in to continue.</Notice>}{act.error && <Notice tone="bad">{act.error.message}</Notice>}<form onSubmit={submit}><Field label="Email" type="email" required autoComplete="username" value={f.email} onChange={e => set({ ...f, email: e.target.value })} disabled={otp} /><Field label="Password" type="password" required autoComplete="current-password" value={f.password} onChange={e => set({ ...f, password: e.target.value })} disabled={otp} />{otp && <Field key="otp" autoFocus label="6-digit code" required inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} hint="From your authenticator app" value={f.otp} onChange={e => set({ ...f, otp: e.target.value.replace(/\D/g, '') })} />}<Button type="submit" block busy={act.busy}>Sign in</Button></form><p style={{ marginTop: 14 }}><Link to="/forgot-password">Forgot your password?</Link></p></Shell>;
+}
+export const PASSWORD_HINT = 'At least 10 characters. A few unrelated words work well.';
+export function RegisterPage() {
+  const { user, register } = useAuth(), { state } = useLocation(), act = useAction(), [f, set] = useState({ name: '', email: '', phone: '', password: '', confirm: '' }), b = k => ({ value: f[k], onChange: e => set({ ...f, [k]: e.target.value }), error: act.fields[k] });
+  if (user) return <Navigate to={safePath(state?.from) || '/'} replace />;
+  const submit = e => { e.preventDefault(); act.run(async () => { if (f.password !== f.confirm) throw Object.assign(new Error('The passwords don’t match.'), { fields: { confirm: 'Type the same password again.' } }); await register({ name: f.name, email: f.email, password: f.password, ...(f.phone && { phone: f.phone }) }); }); };
+  return <Shell title="Create an account" foot={<>Already have an account? <Link to="/login" state={state}>Sign in</Link></>}>{act.error && <Notice tone="bad">{act.error.message}</Notice>}<form onSubmit={submit}><Field label="Full name" required autoComplete="name" maxLength={120} {...b('name')} /><Field label="Email" type="email" required autoComplete="email" {...b('email')} /><Field label="Phone" type="tel" autoComplete="tel" maxLength={20} {...b('phone')} /><Field label="Password" type="password" required minLength={10} autoComplete="new-password" hint={PASSWORD_HINT} {...b('password')} /><Field label="Password again" type="password" required autoComplete="new-password" {...b('confirm')} /><Button type="submit" block busy={act.busy}>Create account</Button></form><p className="fine" style={{ marginTop: 14 }}>See how we use your details in the <Link to="/policies/privacy">privacy policy</Link>.</p></Shell>;
+}
+export function ForgotPage() { const act = useAction(), [email, setEmail] = useState(''), [done, setDone] = useState(''); return <Shell title="Reset your password" foot={<Link to="/login">Back to sign in</Link>}>{done ? <Notice tone="good">{done}</Notice> : <form onSubmit={e => { e.preventDefault(); act.run(async () => setDone((await post('/auth/forgot-password', { email })).message)); }}>{act.error && <Notice tone="bad">{act.error.message}</Notice>}<Field label="Email" type="email" required autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} /><Button type="submit" block busy={act.busy}>Send reset link</Button></form>}</Shell>; }
+export function ResetPage() { const act = useAction(), [q] = useSearchParams(), [p, setP] = useState(''), [done, setDone] = useState(false); return <Shell title="Choose a new password">{done ? <><Notice tone="good">Password changed. You’ve been signed out everywhere.</Notice><Button to="/login" block>Sign in</Button></> : <form onSubmit={e => { e.preventDefault(); act.run(async () => { await post('/auth/reset-password', { token: q.get('token') || '', password: p }); setDone(true); }); }}>{act.error && <Notice tone="bad">{act.error.message} {act.error.code === 'bad_token' && <Link to="/forgot-password">Get a new link</Link>}</Notice>}<Field label="New password" type="password" required minLength={10} autoComplete="new-password" hint={PASSWORD_HINT} value={p} onChange={e => setP(e.target.value)} error={act.fields.password} /><Button type="submit" block busy={act.busy}>Change password</Button></form>}</Shell>; }
+
+/** Links from emails: runs once, then says what happened. */
+function TokenPage({ title, path, body, ok, after }) {
+  useTitle(title); const [s, set] = useState(null), ran = useRef(false), { refresh } = useAuth();
+  useEffect(() => { if (ran.current) return; ran.current = true; post(path, body).then(() => { set({}); refresh(); }, error => set({ error })); }, [path, body, refresh]);
+  return <Layout>{!s ? <Loading /> : s.error ? <Empty icon="link-slash" title="That didn’t work" action={after}>{s.error.message}</Empty> : <Empty icon="circle-check" title={ok} action={after} />}</Layout>;
+}
+export function VerifyEmailPage() { const [q] = useSearchParams(); const [body] = useState({ token: q.get('token') || '' }); return <TokenPage title="Confirm email" path="/auth/verify-email" body={body} ok="Your email address is confirmed" after={<Button to="/account">Go to your account</Button>} />; }
+export function NewsletterConfirmPage() { const [q] = useSearchParams(); const [body] = useState({ token: q.get('token') || '' }); return <TokenPage title="Newsletter" path="/newsletter/confirm" body={body} ok="You’re subscribed" after={<Button to="/">Go to the shop</Button>} />; }
+export function UnsubscribePage() { useTitle('Unsubscribe'); const [q] = useSearchParams(), act = useAction(), [done, setDone] = useState(false); return <Layout><Empty icon="envelope" title={done ? 'You’re unsubscribed' : 'Stop marketing emails?'} action={done ? <Button to="/">Go to the shop</Button> : <Button busy={act.busy} onClick={() => act.run(async () => { await post('/newsletter/unsubscribe', { id: q.get('id') || '' }); setDone(true); })}>Unsubscribe</Button>}>{act.error ? act.error.message : 'You’ll still get messages about orders you place.'}</Empty></Layout>; }

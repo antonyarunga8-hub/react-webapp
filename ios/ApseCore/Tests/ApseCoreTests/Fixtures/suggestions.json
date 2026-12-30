@@ -1,0 +1,45 @@
+{
+ "products": [
+  {
+   "slug": "canon-r100-mirrorless-camera-rf-s-18-45mm-f-4-5-6-3-is-stm",
+   "name": "Canon R100 Mirrorless Camera RF-S 18-45mm F/4.5-6.3 IS STM"
+  },
+  {
+   "slug": "sony-alpha-ilce-6600m-aps-c-mirrorless-camera-with-18-135mm-zoom",
+   "name": "SONY Alpha ILCE-6600M APS-C Mirrorless Camera With 18-135mm Zoom"
+  },
+  {
+   "slug": "bluetooth-earphones-active-noise-cancelling-pro",
+   "name": "Bluetooth Earphones — Active Noise Cancelling Pro"
+  },
+  {
+   "slug": "usb-c-fast-charging-cable-3m-braided",
+   "name": "USB-C Fast Charging Cable 3m — Braided"
+  },
+  {
+   "slug": "memory-card-128gb-class-10-uhs-i",
+   "name": "Memory Card 128GB Class 10 UHS-I"
+  },
+  {
+   "slug": "air-purifier-400-sqft-hepa-carbon-filter",
+   "name": "Air Purifier 400 Sqft — HEPA + Carbon Filter"
+  }
+ ],
+ "categories": [
+  {
+   "slug": "cameras",
+   "name": "Cameras"
+  },
+  {
+   "slug": "medical",
+   "name": "Medical"
+  }
+ ],
+ "vendors": [],
+ "services": [
+  {
+   "slug": "fixture-camera-cleaning",
+   "name": "Fixture camera cleaning"
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "error": {
+  "code": "validation_failed",
+  "message": "items.0.qty: Number must be greater than or equal to 1",
+  "requestId": "b9fc9eb8-be10-4468-84d5-e9ff93fb3348",
+  "fields": {
+   "items.0.qty": "Number must be greater than or equal to 1"
+  }
+ }
+}

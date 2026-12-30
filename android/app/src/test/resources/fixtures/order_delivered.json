@@ -1,0 +1,109 @@
+{
+ "id": "201000b6-865c-449e-ac68-a09c84d3e511",
+ "number": "ORD-2612-000001",
+ "channel": "retail",
+ "currency": "INR",
+ "status": "delivered",
+ "payment_method": "cod",
+ "payment_status": "unpaid",
+ "customer": {
+  "name": "Fixture Buyer",
+  "email": "buyer@fixtures.test",
+  "phone": "9000000000"
+ },
+ "address": {
+  "city": "Hubli",
+  "name": "Fixture Buyer",
+  "line1": "1 Test Road",
+  "phone": "9000000000",
+  "country": "IN",
+  "postal_code": "580020"
+ },
+ "subtotal_minor": 249900,
+ "discount_minor": 0,
+ "shipping_minor": 4900,
+ "tax_minor": 0,
+ "total_minor": 254800,
+ "hold_expires_at": null,
+ "cancelled_reason": null,
+ "po_reference": null,
+ "created_at": "2026-12-29T16:48:21.859Z",
+ "delivered_at": "2026-12-29T16:48:37.551Z",
+ "vendor_orders": [
+  {
+   "id": "3f9da68d-bed8-46f9-a741-ee111198041a",
+   "number": "ORD-2612-000001-V01",
+   "status": "delivered",
+   "subtotal_minor": 249900,
+   "discount_minor": 0,
+   "shipping_minor": 4900,
+   "tax_minor": 0,
+   "total_minor": 254800,
+   "weight_g": 300,
+   "delivered_at": "2026-12-29T16:48:37.551Z",
+   "vendor_name": "ApseShopping",
+   "vendor_city": "Hubli",
+   "vendor_slug": "apseshopping",
+   "items": [
+    {
+     "id": "5378b7b4-d618-4a71-adb3-d70e13068b5e",
+     "qty": 1,
+     "sku": "DEMO-EAR-002",
+     "name": "Bluetooth Earphones — Active Noise Cancelling Pro",
+     "image_url": null,
+     "line_minor": 249900,
+     "product_id": "12b1b669-40ba-41a7-8f2b-61a6333a5ac3",
+     "unit_minor": 249900,
+     "returned_qty": 0,
+     "discount_minor": 0
+    }
+   ],
+   "shipments": [
+    {
+     "id": "c7053fed-1db6-491b-a067-6aebf19c8077",
+     "events": [
+      {
+       "at": "2026-12-29T16:48:37.538963+00:00",
+       "note": null,
+       "status": "dispatched",
+       "location": null
+      },
+      {
+       "at": "2026-12-29T16:48:37.54872+00:00",
+       "note": null,
+       "status": "delivered",
+       "location": null
+      }
+     ],
+     "status": "delivered",
+     "carrier": "Test Courier",
+     "tracking_url": null,
+     "tracking_number": "TC1"
+    }
+   ]
+  }
+ ],
+ "returns": [
+  {
+   "id": "4d0d5631-a0e6-4a9a-9b25-db6c50327d10",
+   "number": "RET-2612-000001",
+   "order_item_id": "5378b7b4-d618-4a71-adb3-d70e13068b5e",
+   "qty": 1,
+   "reason": "damaged",
+   "resolution": "refund",
+   "status": "requested",
+   "note": null,
+   "created_at": "2026-12-29T16:48:37.569Z"
+  }
+ ],
+ "refunds": [],
+ "invoices": [
+  {
+   "id": "0e90e30b-0b40-43d4-93cb-720fe386ad5c",
+   "number": "INV-2612-000001",
+   "status": "issued",
+   "total_minor": 254800,
+   "issued_at": "2026-12-29T16:48:21.859Z"
+  }
+ ]
+}
